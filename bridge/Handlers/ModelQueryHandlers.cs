@@ -6,7 +6,7 @@ using FrataLibrary.Revit.General;
 using FrataLibrary.Revit.ParameterRules;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Handlers;
+namespace FrataToolsMcpBridge.Handlers;
 
 public static class ModelQueryHandlers
 {

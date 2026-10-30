@@ -2,7 +2,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Handlers;
+namespace FrataToolsMcpBridge.Handlers;
 
 /// <summary>Temporary view state only (isolate/reset); no model data is changed.</summary>
 public static class ViewHandlers

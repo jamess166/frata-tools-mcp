@@ -1,0 +1,177 @@
+{
+  "manifest_version": "0.3",
+  "name": "frata-tools-mcp",
+  "display_name": "Frata Tools MCP",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Drive Autodesk Revit from Claude: query and edit elements, parameters, naming, rebar cover and more.",
+  "long_description": "MCP server that talks to the Frata Tools MCP Bridge add-in running inside Revit (local HTTP, 127.0.0.1). Requires Windows and the bridge add-in installed in Revit.",
+  "author": {
+    "name": "James Cabrera",
+    "url": "https://github.com/jamess166"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jamess166/frata-tools-mcp.git"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "build/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/build/index.js"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "frata_assign_grids",
+      "description": "frata assign grids"
+    },
+    {
+      "name": "frata_catalog_get",
+      "description": "frata catalog get"
+    },
+    {
+      "name": "frata_catalog_update",
+      "description": "frata catalog update"
+    },
+    {
+      "name": "frata_catalog_validate",
+      "description": "frata catalog validate"
+    },
+    {
+      "name": "frata_cover_get_config",
+      "description": "frata cover get config"
+    },
+    {
+      "name": "frata_cover_update_config",
+      "description": "frata cover update config"
+    },
+    {
+      "name": "frata_create_footing_rebar",
+      "description": "frata create footing rebar"
+    },
+    {
+      "name": "frata_footing_rebar_options",
+      "description": "frata footing rebar options"
+    },
+    {
+      "name": "frata_grids_list",
+      "description": "frata grids list"
+    },
+    {
+      "name": "frata_levels_list",
+      "description": "frata levels list"
+    },
+    {
+      "name": "frata_map_levels",
+      "description": "frata map levels"
+    },
+    {
+      "name": "frata_match_parameters",
+      "description": "frata match parameters"
+    },
+    {
+      "name": "frata_match_source_parameters",
+      "description": "frata match source parameters"
+    },
+    {
+      "name": "frata_set_rebar_cover",
+      "description": "frata set rebar cover"
+    },
+    {
+      "name": "frata_transfer_parameters",
+      "description": "frata transfer parameters"
+    },
+    {
+      "name": "frata_write_ids",
+      "description": "frata write ids"
+    },
+    {
+      "name": "revit_fill_parameters",
+      "description": "revit fill parameters"
+    },
+    {
+      "name": "revit_find_elements",
+      "description": "revit find elements"
+    },
+    {
+      "name": "revit_get_parameters",
+      "description": "revit get parameters"
+    },
+    {
+      "name": "revit_get_selection",
+      "description": "revit get selection"
+    },
+    {
+      "name": "revit_isolate_elements",
+      "description": "revit isolate elements"
+    },
+    {
+      "name": "revit_list_categories",
+      "description": "revit list categories"
+    },
+    {
+      "name": "revit_list_parameters",
+      "description": "revit list parameters"
+    },
+    {
+      "name": "revit_naming_apply",
+      "description": "revit naming apply"
+    },
+    {
+      "name": "revit_naming_audit",
+      "description": "revit naming audit"
+    },
+    {
+      "name": "revit_naming_get_config",
+      "description": "revit naming get config"
+    },
+    {
+      "name": "revit_naming_get_context",
+      "description": "revit naming get context"
+    },
+    {
+      "name": "revit_naming_get_rules",
+      "description": "revit naming get rules"
+    },
+    {
+      "name": "revit_naming_list_parameters",
+      "description": "revit naming list parameters"
+    },
+    {
+      "name": "revit_naming_update_config",
+      "description": "revit naming update config"
+    },
+    {
+      "name": "revit_naming_validate",
+      "description": "revit naming validate"
+    },
+    {
+      "name": "revit_ping",
+      "description": "revit ping"
+    },
+    {
+      "name": "revit_reset_isolation",
+      "description": "revit reset isolation"
+    },
+    {
+      "name": "revit_select_elements",
+      "description": "revit select elements"
+    },
+    {
+      "name": "revit_set_parameters",
+      "description": "revit set parameters"
+    }
+  ],
+  "compatibility": {
+    "platforms": [
+      "win32"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}

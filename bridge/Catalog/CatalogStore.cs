@@ -3,7 +3,7 @@ using Manage.Addins.ParameterCatalog.Object;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Catalog;
+namespace FrataToolsMcpBridge.Catalog;
 
 /// <summary>Reads and writes the user's ParameterCatalog profiles (%APPDATA%\FrataTools\ParameterCatalog\profiles\*.parametercatalog). Local level only.</summary>
 public static class CatalogStore

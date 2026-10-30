@@ -1,4 +1,4 @@
-// HTTP client for the McpRevitBridge add-in running inside Revit.
+// HTTP client for the FrataToolsMcpBridge add-in running inside Revit.
 // Each Revit version listens on its own port: 47800 + (year % 100), e.g. Revit 2026 -> 47826.
 const BASE_PORT = 47800;
 const KNOWN_YEARS = [2027, 2026, 2025, 2024, 2023, 2022];
@@ -47,7 +47,7 @@ async function resolveUrl(): Promise<string> {
   const [newest] = await listRevitInstances();
   if (!newest) {
     throw new Error(
-      "No Revit with the McpRevitBridge add-in was found (ports 47822-47827). " +
+      "No Revit with the FrataToolsMcpBridge add-in was found (ports 47822-47827). " +
         "Open Revit 2022-2027 with the add-in installed, or set REVIT_VERSION / REVIT_BRIDGE_URL.",
     );
   }

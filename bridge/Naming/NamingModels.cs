@@ -1,7 +1,7 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Naming;
+namespace FrataToolsMcpBridge.Naming;
 
 // Mirrors the BimSyntax add-in's profile file (%APPDATA%\FrataTools\BimSyntax\profiles\*.bimsyntax)
 // and its embedded Defaults.<lang>.json. Property names match case-insensitively on deserialization.

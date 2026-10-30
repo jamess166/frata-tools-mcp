@@ -1,0 +1,6 @@
+src/
+tsconfig.json
+*.tsbuildinfo
+package-lock.json
+.mcpbignore
+*.mcpb

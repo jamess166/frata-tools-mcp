@@ -1,8 +1,8 @@
-{
+﻿{
   "mcpServers": {
     "revit": {
       "command": "node",
-      "args": ["D:\\Developer\\Autodesk\\Revit\\mcp-revit\\server\\build\\index.js"]
+      "args": ["D:\\Developer\\Autodesk\\Revit\\frata-tools-revit\\frata-tools-mcp\\server\\build\\index.js"]
     }
   }
 }

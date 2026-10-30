@@ -5,14 +5,14 @@ using FrataLibrary.Revit.General;
 using FrataLibrary.Revit.Parameters;
 using FrataLibrary.Revit.Rebars;
 using FrataLibrary.Revit.Utils;
-using McpRevitBridge.Cover;
-using McpRevitBridge.Footing;
-using McpRevitBridge.Naming;
+using FrataToolsMcpBridge.Cover;
+using FrataToolsMcpBridge.Footing;
+using FrataToolsMcpBridge.Naming;
 using Newtonsoft.Json.Linq;
 using Structure.Addins.FootingRebar.Core.Services; // FootingRebarCreationService: the add-in's own engine, linked
 using Structure.Addins.FootingRebar.Model;
 
-namespace McpRevitBridge.Handlers;
+namespace FrataToolsMcpBridge.Handlers;
 
 /// <summary>
 /// frata-tools-revit / Structure / FootingRebar for MCP. Creates the bottom (and optionally top) rebar mesh of isolated footings from a spec the model reads

@@ -1,4 +1,4 @@
-namespace McpRevitBridge.Footing;
+namespace FrataToolsMcpBridge.Footing;
 
 public enum Axis { X, Y }
 

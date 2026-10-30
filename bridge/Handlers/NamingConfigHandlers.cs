@@ -1,9 +1,9 @@
 using Autodesk.Revit.UI;
 using FrataLibrary.General;
-using McpRevitBridge.Naming;
+using FrataToolsMcpBridge.Naming;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Handlers;
+namespace FrataToolsMcpBridge.Handlers;
 
 /// <summary>
 /// Reads and edits the user's BimSyntax configuration files (%APPDATA%\FrataTools\BimSyntax\profiles). This changes naming rules,

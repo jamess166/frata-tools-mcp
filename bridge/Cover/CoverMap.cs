@@ -1,8 +1,8 @@
-using McpRevitBridge.Naming;
+using FrataToolsMcpBridge.Naming;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Cover;
+namespace FrataToolsMcpBridge.Cover;
 
 /// <summary>A rebar cover type reference: its name in the project and, optionally, the distance used to create it when it is missing.</summary>
 public sealed class CoverFace

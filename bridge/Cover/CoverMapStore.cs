@@ -1,7 +1,7 @@
 using System.IO;
 using Newtonsoft.Json;
 
-namespace McpRevitBridge.Cover;
+namespace FrataToolsMcpBridge.Cover;
 
 /// <summary>Reads and writes the category -> rebar cover rules (%APPDATA%\FrataTools\RebarCover\profiles\*.rebarcover). Local level only.</summary>
 public static class CoverMapStore

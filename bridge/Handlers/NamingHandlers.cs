@@ -6,10 +6,10 @@ using FrataLibrary.Revit.Families;
 using FrataLibrary.Revit.GetElements;
 using FrataLibrary.Revit.General;
 using FrataLibrary.Revit.Views;
-using McpRevitBridge.Naming;
+using FrataToolsMcpBridge.Naming;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Handlers;
+namespace FrataToolsMcpBridge.Handlers;
 
 /// <summary>
 /// Naming for the BimSyntax rules. getRules / getContext / validate / audit are read-only: the model proposes names from the

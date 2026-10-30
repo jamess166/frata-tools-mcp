@@ -1,4 +1,4 @@
-using McpRevitBridge.Naming;
+using FrataToolsMcpBridge.Naming;
 using Xunit;
 
 namespace NamingTests;

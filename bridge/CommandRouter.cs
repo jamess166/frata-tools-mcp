@@ -1,8 +1,8 @@
 using Autodesk.Revit.UI;
-using McpRevitBridge.Handlers;
+using FrataToolsMcpBridge.Handlers;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge;
+namespace FrataToolsMcpBridge;
 
 /// <summary>Maps command names to handlers. Register one entry per exposed command.</summary>
 public sealed class CommandRouter
@@ -62,7 +62,6 @@ public sealed class CommandRouter
 
 #if REVIT2026
         // Frata add-ins
-        ["frata.measureWall"]    = MeasureWallHandler.Handle,
 #endif
     };
 

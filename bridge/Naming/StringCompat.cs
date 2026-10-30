@@ -1,4 +1,4 @@
-namespace McpRevitBridge.Naming;
+namespace FrataToolsMcpBridge.Naming;
 
 /// <summary>string.Contains overloads missing on .NET Framework 4.8 (Revit 2022-2024). On newer targets the instance methods win.</summary>
 internal static class StringCompat

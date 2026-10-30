@@ -198,18 +198,4 @@ export function registerFrataTools(server: McpServer) {
     },
     (args) => run("frata.mapLevels", args),
   );
-
-  // frata-tools-internal / MeasureWall (Revit 2026 build only for now)
-  server.registerTool(
-    "frata_measure_wall",
-    {
-      description:
-        "Frata MeasureWall (Revit 2026 only): writes the net wall area (m2, minus embedded linked columns/beams from the 'EST' structural link) " +
-        "to the 'PR-Metrado Partida' parameter. MODIFIES the model. Walls come from wallIds, or the current Revit selection if omitted.",
-      inputSchema: {
-        wallIds: z.array(z.number().int()).optional().describe("Revit element ids of walls. Omit to use the current selection."),
-      },
-    },
-    (args) => run("frata.measureWall", args),
-  );
 }

@@ -1,5 +1,5 @@
 using Manage.Addins.ParameterCatalog.Object;
-using McpRevitBridge.Catalog;
+using FrataToolsMcpBridge.Catalog;
 using Newtonsoft.Json.Linq;
 using Xunit;
 

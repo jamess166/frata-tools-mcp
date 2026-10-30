@@ -4,7 +4,7 @@ using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge;
+namespace FrataToolsMcpBridge;
 
 /// <summary>Loopback-only HTTP endpoint: POST /rpc {"command": "...", "args": {...}} -> {"ok": bool, "result"|"error"}.</summary>
 public sealed class BridgeServer

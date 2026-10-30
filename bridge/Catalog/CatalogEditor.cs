@@ -1,9 +1,9 @@
 using Manage.Addins.ParameterCatalog.Object; // CatalogEntry, ParameterCatalogData: linked from the ParameterCatalog add-in
-using McpRevitBridge.Naming;
+using FrataToolsMcpBridge.Naming;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Catalog;
+namespace FrataToolsMcpBridge.Catalog;
 
 /// <summary>What the document says about a parameter: needed to create a catalog entry that matches it later.</summary>
 public sealed record ParameterRef(string Name, int ParameterId, Guid? SharedGuid, bool IsInstance);

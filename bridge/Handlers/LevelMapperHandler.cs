@@ -6,10 +6,10 @@ using FrataLibrary.Revit.Geometry;
 using FrataLibrary.Revit.Parameters;
 using Manage.Addins.LevelMapper.Model;     // LevelDetectionMode: linked from the LevelMapper add-in
 using Manage.Addins.LevelMapper.Services;  // LevelMappingService (detection): linked from the add-in
-using McpRevitBridge.Naming;
+using FrataToolsMcpBridge.Naming;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Handlers;
+namespace FrataToolsMcpBridge.Handlers;
 
 /// <summary>
 /// frata-tools-revit / Manage / LevelMapper for MCP. Detects which level each element belongs to from its vertical extents (the add-in's own

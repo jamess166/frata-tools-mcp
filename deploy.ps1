@@ -45,7 +45,7 @@ try {
 
 foreach ($year in $Versions) {
     Write-Host "== Bridge for Revit $year" -ForegroundColor Cyan
-    dotnet build (Join-Path $root 'bridge\McpRevitBridge.csproj') -c "Debug R$($year % 100)" --nologo -v q
+    dotnet build (Join-Path $root 'bridge\FrataToolsMcpBridge.csproj') -c "Debug R$($year % 100)" --nologo -v q
     if ($LASTEXITCODE -ne 0) { throw "Bridge build failed for Revit $year" }
 }
 

@@ -1,7 +1,7 @@
 using Autodesk.Revit.DB;
 using FrataLibrary.Revit.General;
 
-namespace McpRevitBridge.Naming;
+namespace FrataToolsMcpBridge.Naming;
 
 public sealed record SheetRef(string Number, string Name);
 

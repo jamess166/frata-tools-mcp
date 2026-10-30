@@ -5,7 +5,7 @@ using FrataLibrary.Revit.GetElements;
 using FrataLibrary.Revit.Parameters;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Handlers;
+namespace FrataToolsMcpBridge.Handlers;
 
 /// <summary>
 /// frata-tools-revit / Manage / IDWriter for MCP: writes each element's Revit id into a text or integer parameter, for many elements at once
@@ -90,5 +90,5 @@ public static class IdWriterHandler
     }
 
     private static string Shown(Document doc, Parameter parameter) =>
-        McpRevitBridge.Naming.NamingParameters.Display(doc, parameter);
+        FrataToolsMcpBridge.Naming.NamingParameters.Display(doc, parameter);
 }

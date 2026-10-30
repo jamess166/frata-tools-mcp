@@ -5,7 +5,7 @@
     <Import Project="D:\Developer\Autodesk\Revit\frata-tools-revit\frata-tools-internal\frata-tools-internal\Revit.props" />
 
     <PropertyGroup>
-        <PackageId>McpRevitBridge</PackageId>
+        <PackageId>FrataToolsMcpBridge</PackageId>
         <Description>Local HTTP bridge that lets an MCP server drive Revit and the Frata add-ins.</Description>
         <AssemblyName>$(PackageId)</AssemblyName>
         <Product>$(PackageId)</Product>
@@ -13,7 +13,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <None Include="McpRevitBridge.addin" />
+        <None Include="FrataToolsMcpBridge.addin" />
     </ItemGroup>
 
     <ItemGroup>
@@ -89,21 +89,12 @@
         <Compile Include="$(FootingRebarRoot)\Model\MeshMode.cs"                      Link="Linked\FootingRebar\MeshMode.cs" />
     </ItemGroup>
 
-    <!-- Add-in specific tools. Each add-in is only referenced for the Revit versions it is built for
-         (MeasureWall pins Frata.Library 2026.x, so it is 2026-only until it floats like the others). -->
-    <ItemGroup Condition="'$(RevitVersion)' == '2026'">
-        <ProjectReference Include="D:\Developer\Autodesk\Revit\frata-tools-revit\frata-tools-internal\frata-tools-internal\Addins\MeasureWall\MeasureWall.csproj" />
-    </ItemGroup>
-    <ItemGroup Condition="'$(RevitVersion)' != '2026'">
-        <Compile Remove="Handlers\MeasureWallHandler.cs" />
-    </ItemGroup>
-
     <PropertyGroup>
         <AddinDir>$(AppData)\Autodesk\Revit\Addins\$(RevitVersion)</AddinDir>
         <PostBuildEvent>
-            if not exist "$(AddinDir)\McpRevitBridge\" mkdir "$(AddinDir)\McpRevitBridge\"
-            copy "$(MSBuildProjectDirectory)\McpRevitBridge.addin" "$(AddinDir)"
-            copy "$(TargetDir)*.dll" "$(AddinDir)\McpRevitBridge"
+            if not exist "$(AddinDir)\FrataToolsMcpBridge\" mkdir "$(AddinDir)\FrataToolsMcpBridge\"
+            copy "$(MSBuildProjectDirectory)\FrataToolsMcpBridge.addin" "$(AddinDir)"
+            copy "$(TargetDir)*.dll" "$(AddinDir)\FrataToolsMcpBridge"
         </PostBuildEvent>
     </PropertyGroup>
 

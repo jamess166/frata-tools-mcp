@@ -4,11 +4,11 @@ using FrataLibrary.Revit.Filters;
 using FrataLibrary.Revit.General;
 using FrataLibrary.Revit.Parameters;
 using Manage.Addins.ParameterCatalog.Object; // linked from the ParameterCatalog add-in
-using McpRevitBridge.Catalog;
-using McpRevitBridge.Naming;
+using FrataToolsMcpBridge.Catalog;
+using FrataToolsMcpBridge.Naming;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Handlers;
+namespace FrataToolsMcpBridge.Handlers;
 
 /// <summary>
 /// frata-tools-revit / Manage / ParameterCatalog for MCP. A catalog lists parameters (e.g. PR-Bloque) with the only values they may hold.

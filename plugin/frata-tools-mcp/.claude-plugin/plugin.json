@@ -1,0 +1,9 @@
+{
+  "name": "frata-tools-mcp",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Drive Autodesk Revit from Claude: query and edit elements, parameters, naming, rebar cover and more. Requires the Frata Tools MCP Bridge add-in in Revit (Windows).",
+  "author": { "name": "James Cabrera", "url": "https://github.com/jamess166" },
+  "repository": "https://github.com/jamess166/frata-tools-mcp",
+  "keywords": ["revit", "bim", "autodesk", "civil", "structural", "mcp"]
+}

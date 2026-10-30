@@ -1,22 +1,25 @@
 {
-  "name": "mcp-revit",
+  "name": "frata-tools-mcp",
   "version": "0.1.0",
-  "private": true,
+  "license": "MIT",
   "type": "module",
   "bin": {
-    "mcp-revit": "build/index.js"
+    "frata-tools-mcp": "build/index.js"
   },
   "scripts": {
     "build": "tsc",
     "start": "node build/index.js",
-    "inspect": "npx @modelcontextprotocol/inspector@latest node build/index.js"
+    "inspect": "npx @modelcontextprotocol/inspector@latest node build/index.js",
+    "bundle": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node18 --banner:js=\"import{createRequire as __cr}from'module';const require=__cr(import.meta.url);\" --outfile=../plugin/frata-tools-mcp/server/index.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@anthropic-ai/mcpb": "^2.1.2",
     "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
     "typescript": "^7.0.2"
   }
 }

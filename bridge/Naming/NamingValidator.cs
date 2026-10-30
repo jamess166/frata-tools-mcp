@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace McpRevitBridge.Naming;
+namespace FrataToolsMcpBridge.Naming;
 
 /// <summary>
 /// Pure (Revit-free) port of the BimSyntax naming checks: a name is the fields' values joined by their separators;

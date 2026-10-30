@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Naming;
+namespace FrataToolsMcpBridge.Naming;
 
 public sealed class ConfigEditResult
 {

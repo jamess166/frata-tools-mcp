@@ -1,7 +1,7 @@
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Handlers;
+namespace FrataToolsMcpBridge.Handlers;
 
 public static class PingHandler
 {

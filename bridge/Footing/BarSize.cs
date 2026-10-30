@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace McpRevitBridge.Footing;
+namespace FrataToolsMcpBridge.Footing;
 
 public enum BarMatchKind { Exact, SameNameIgnoringSymbols, ByDiameter, Ambiguous, None }
 

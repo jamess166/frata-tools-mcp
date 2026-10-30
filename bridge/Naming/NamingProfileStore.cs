@@ -3,7 +3,7 @@ using System.Reflection;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Naming;
+namespace FrataToolsMcpBridge.Naming;
 
 /// <summary>Reads the user's BimSyntax profiles from %APPDATA%\FrataTools\BimSyntax and the add-in's embedded default catalogs.</summary>
 public static class NamingProfileStore

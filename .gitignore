@@ -4,3 +4,5 @@ node_modules/
 server/build/
 *.user
 .vs/
+*.mcpb
+dist/

@@ -1,0 +1,11 @@
+{
+  "name": "frata-tools",
+  "owner": { "name": "James Cabrera", "url": "https://github.com/jamess166" },
+  "plugins": [
+    {
+      "name": "frata-tools-mcp",
+      "source": "./plugin/frata-tools-mcp",
+      "description": "Drive Autodesk Revit from Claude (requires the Frata Tools MCP Bridge add-in)."
+    }
+  ]
+}

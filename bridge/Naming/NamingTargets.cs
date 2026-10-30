@@ -1,7 +1,7 @@
 using Autodesk.Revit.DB;
 using FrataLibrary.Revit.General;
 
-namespace McpRevitBridge.Naming;
+namespace FrataToolsMcpBridge.Naming;
 
 /// <summary>An element whose name the naming tools reason about.</summary>
 public sealed class NamingTarget

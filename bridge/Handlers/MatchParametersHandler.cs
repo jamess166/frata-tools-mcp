@@ -2,10 +2,10 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using FrataLibrary.Revit.General;
 using FrataLibrary.Revit.Parameters;
-using McpRevitBridge.Naming;
+using FrataToolsMcpBridge.Naming;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Handlers;
+namespace FrataToolsMcpBridge.Handlers;
 
 /// <summary>
 /// frata-tools-revit / Manage / SuperMatch (MatchParameters) for MCP: copies the values of chosen parameters from one source element onto

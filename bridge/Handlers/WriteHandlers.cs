@@ -7,7 +7,7 @@ using FrataLibrary.Revit.ParameterRules;
 using FrataLibrary.Revit.Parameters;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Handlers;
+namespace FrataToolsMcpBridge.Handlers;
 
 /// <summary>
 /// Model-modifying commands. Both default to dryRun=true and only write when the caller passes dryRun=false.

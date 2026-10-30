@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace McpRevitBridge.Catalog;
+namespace FrataToolsMcpBridge.Catalog;
 
 public sealed record Suggestion(string Value, string Reason);
 

@@ -1,6 +1,6 @@
 using Autodesk.Revit.UI;
 
-namespace McpRevitBridge;
+namespace FrataToolsMcpBridge;
 
 public class BridgeApp : IExternalApplication
 {

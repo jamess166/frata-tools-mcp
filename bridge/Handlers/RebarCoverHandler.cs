@@ -3,10 +3,10 @@ using Autodesk.Revit.DB.Structure;
 using Autodesk.Revit.UI;
 using FrataLibrary.Revit.General;
 using FrataLibrary.Revit.Rebars;
-using McpRevitBridge.Cover;
+using FrataToolsMcpBridge.Cover;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Handlers;
+namespace FrataToolsMcpBridge.Handlers;
 
 /// <summary>
 /// Rebar cover by category. The user keeps rules (category -> rebar cover type per face) in a profile; applying them sets each host element's

@@ -2,7 +2,7 @@ using Autodesk.Revit.DB;
 using FrataLibrary.Revit.GetElements;
 using FrataLibrary.Revit.Parameters;
 
-namespace McpRevitBridge.Naming;
+namespace FrataToolsMcpBridge.Naming;
 
 /// <summary>A numeric reading of a measurable parameter in a fixed, readable unit.</summary>
 public sealed record Measure(double Value, string Unit);

@@ -7,10 +7,10 @@ using FrataLibrary.Revit.Parameters;
 using Manage.Addins.GridAssigner.Core;     // GridCollector, GridLabelFormatter...: the add-in's own algorithm, linked
 using Manage.Addins.GridAssigner.Model;
 using Manage.Addins.GridAssigner.Services; // DataStorageService: the config the add-in saved in the project
-using McpRevitBridge.Naming;
+using FrataToolsMcpBridge.Naming;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Handlers;
+namespace FrataToolsMcpBridge.Handlers;
 
 /// <summary>
 /// frata-tools-revit / Manage / GridAssigner for MCP. Writes, into a text parameter, the grid labels an element sits on or between

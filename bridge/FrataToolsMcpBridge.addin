@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RevitAddIns>
 	<AddIn Type="Application">
-		<Name>MCP Revit Bridge</Name>
-		<Assembly>McpRevitBridge\McpRevitBridge.dll</Assembly>
+		<Name>Frata Tools MCP Bridge</Name>
+		<Assembly>FrataToolsMcpBridge\FrataToolsMcpBridge.dll</Assembly>
 		<ClientId>6F1C2B7A-3D54-4E0B-9A8E-5B2C7D9E1F34</ClientId>
-		<FullClassName>McpRevitBridge.BridgeApp</FullClassName>
+		<FullClassName>FrataToolsMcpBridge.BridgeApp</FullClassName>
 		<VendorId>FrataApp</VendorId>
 	</AddIn>
 </RevitAddIns>

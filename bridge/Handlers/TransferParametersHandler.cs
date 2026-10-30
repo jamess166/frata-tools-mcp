@@ -5,10 +5,10 @@ using FrataLibrary.Revit.General;
 using FrataLibrary.Revit.Parameters;
 using FrataLibrary.Revit.Schedules;
 using Manage.Addins.TransferParameters.Core; // CombineComposer, DestinationValueParser: linked from the TransferParameters add-in
-using McpRevitBridge.Naming;
+using FrataToolsMcpBridge.Naming;
 using Newtonsoft.Json.Linq;
 
-namespace McpRevitBridge.Handlers;
+namespace FrataToolsMcpBridge.Handlers;
 
 /// <summary>
 /// frata-tools-revit / Manage / TransferParameters for MCP: copies a parameter into another one, or builds a text from several

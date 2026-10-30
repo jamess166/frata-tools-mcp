@@ -1,0 +1,40 @@
+Frata Tools MCP Bridge - End User License Agreement
+DRAFT - have a lawyer review this text before publishing.
+
+Copyright (c) 2026 James Cabrera. All rights reserved.
+
+This license applies to the Revit add-in "FrataToolsMcpBridge" (the source in
+this folder and the compiled binaries distributed in the release zips),
+including the Frata libraries (FrataLibrary, FrataLibrary.UI) it contains or depends on. It does not apply to the MCP server,
+which is MIT licensed (see ../LICENSE).
+
+1. Grant. You may download and install the add-in free of charge on computers
+   you control, for your own use or your organization's internal use.
+
+2. Subscription required. Running the add-in's features requires an active
+   Frata Tools subscription. Without one you have no right to use it, other
+   than to evaluate it where the subscription terms allow.
+
+3. Restrictions. You may not: (a) redistribute, sell, rent or sublicense the
+   add-in or its binaries; (b) modify it or create derivative works, except for
+   your own internal use of the source; (c) reverse engineer or decompile the
+   binaries, except where the law allows it despite this restriction;
+   (d) bypass or remove any license or subscription check.
+
+4. Ownership. The add-in and the Frata libraries remain the property of the
+   copyright holder. No rights are granted other than those stated here.
+
+5. Third-party components. The add-in includes third-party components under
+   their own licenses (see THIRD-PARTY-NOTICES.md).
+
+6. Changes to the model. The add-in can modify Revit projects when you or your
+   AI assistant ask it to. You are responsible for reviewing changes before
+   applying them and for keeping backups of your projects.
+
+7. No warranty; limitation of liability. The add-in is provided "as is",
+   without warranty of any kind. To the maximum extent allowed by law, the
+   copyright holder is not liable for any damages, including loss of data or
+   project work, arising from its use.
+
+8. Termination. This license ends automatically if you breach it or your
+   subscription ends. Uninstall the add-in when it ends.

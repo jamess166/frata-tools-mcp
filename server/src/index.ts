@@ -9,7 +9,7 @@ import { registerNamingConfigTools } from "./tools/namingConfig.js";
 import { registerNamingTools } from "./tools/naming.js";
 import { registerWriteTools } from "./tools/write.js";
 
-const server = new McpServer({ name: "mcp-revit", version: "0.2.0" });
+const server = new McpServer({ name: "frata-tools-mcp", version: "0.2.0" });
 
 registerGenericTools(server);
 registerNamingTools(server);
@@ -21,4 +21,4 @@ registerCoverTools(server);
 registerFootingTools(server);
 
 await server.connect(new StdioServerTransport());
-console.error("mcp-revit server running on stdio");
+console.error("frata-tools-mcp server running on stdio");

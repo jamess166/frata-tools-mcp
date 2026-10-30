@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Autodesk.Revit.UI;
 
-namespace McpRevitBridge;
+namespace FrataToolsMcpBridge;
 
 /// <summary>Runs delegates on Revit's main thread (the only thread allowed to touch the API) via an ExternalEvent.</summary>
 public sealed class RevitDispatcher : IExternalEventHandler
@@ -28,5 +28,5 @@ public sealed class RevitDispatcher : IExternalEventHandler
         }
     }
 
-    public string GetName() => "McpRevitBridge.Dispatcher";
+    public string GetName() => "FrataToolsMcpBridge.Dispatcher";
 }
