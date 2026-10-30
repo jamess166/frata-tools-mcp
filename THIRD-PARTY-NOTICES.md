@@ -18,6 +18,6 @@ Full license texts: https://licenses.nuget.org/MIT and https://licenses.nuget.or
 
 The MCP server (`server/`, the Claude Code plugin and the `.mcpb`) includes `@modelcontextprotocol/sdk`, `zod` and their npm dependencies (91 packages): 81 MIT, 7 ISC, 2 BSD-3-Clause (`fast-uri`, `qs`) and 1 BSD-2-Clause (`json-schema-typed`). Their license texts ship inside `node_modules` in the `.mcpb`; the single-file plugin bundle contains their code without the separate license files, so see each package's page on https://www.npmjs.com/ for the full text.
 
-`FrataLibrary.dll` and `FrataLibrary.UI.dll` are proprietary Frata components covered by `bridge/LICENSE.txt`, not by this file.
+`FrataLibrary.dll` and `FrataLibrary.UI.dll` are proprietary Frata components covered by `FRATA-LICENSE.txt`, not by this file.
 
 Autodesk and Revit are trademarks of Autodesk, Inc. This project is not affiliated with or endorsed by Autodesk.

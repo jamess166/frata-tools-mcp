@@ -8,19 +8,24 @@
         <IsPackable>false</IsPackable>
     </PropertyGroup>
 
+    <PropertyGroup>
+        <!-- The bridge lives in the Frata Tools Revit repo (Modules\Mcp), next to the add-ins whose logic it links. -->
+        <McpModule>$(MSBuildThisFileDirectory)..\..\..\frata-tools-revit\frata-tools-revit\Modules\Mcp</McpModule>
+    </PropertyGroup>
+
     <ItemGroup>
-        <Compile Include="..\..\bridge\Naming\NamingModels.cs" />
-        <Compile Include="..\..\bridge\Naming\NamingValidator.cs" />
-        <Compile Include="..\..\bridge\Naming\NamingConfigEditor.cs" />
-        <Compile Include="..\..\bridge\Naming\StringCompat.cs" />
-        <Compile Include="..\..\bridge\Cover\CoverMap.cs" />
-        <Compile Include="..\..\bridge\Footing\FootingAxes.cs" />
-        <Compile Include="..\..\bridge\Footing\BarSize.cs" />
-        <Compile Include="..\..\bridge\Catalog\CatalogMatcher.cs" />
-        <Compile Include="..\..\bridge\Catalog\CatalogEditor.cs" />
+        <Compile Include="$(McpModule)\Naming\NamingModels.cs" />
+        <Compile Include="$(McpModule)\Naming\NamingValidator.cs" />
+        <Compile Include="$(McpModule)\Naming\NamingConfigEditor.cs" />
+        <Compile Include="$(McpModule)\Naming\StringCompat.cs" />
+        <Compile Include="$(McpModule)\Cover\CoverMap.cs" />
+        <Compile Include="$(McpModule)\Footing\FootingAxes.cs" />
+        <Compile Include="$(McpModule)\Footing\BarSize.cs" />
+        <Compile Include="$(McpModule)\Catalog\CatalogMatcher.cs" />
+        <Compile Include="$(McpModule)\Catalog\CatalogEditor.cs" />
         <!-- The catalog data classes, straight from the ParameterCatalog add-in -->
-        <Compile Include="D:\Developer\Autodesk\Revit\frata-tools-revit\frata-tools-revit\frata-tools-revit\Modules\Manage\Addins\ParameterCatalog\Object\CatalogEntry.cs" Link="Linked\CatalogEntry.cs" />
-        <Compile Include="D:\Developer\Autodesk\Revit\frata-tools-revit\frata-tools-revit\frata-tools-revit\Modules\Manage\Addins\ParameterCatalog\Object\ParameterCatalogData.cs" Link="Linked\ParameterCatalogData.cs" />
+        <Compile Include="$(McpModule)\..\Manage\Addins\ParameterCatalog\Object\CatalogEntry.cs" Link="Linked\CatalogEntry.cs" />
+        <Compile Include="$(McpModule)\..\Manage\Addins\ParameterCatalog\Object\ParameterCatalogData.cs" Link="Linked\ParameterCatalogData.cs" />
     </ItemGroup>
 
     <ItemGroup>

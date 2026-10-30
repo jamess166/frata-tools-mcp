@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds the MCP server and deploys the Revit bridge to every Revit version installed on this machine.
+    Builds the MCP server and deploys Frata Tools (which hosts the Revit bridge, Modules\Mcp) to every Revit version installed on this machine.
 
 .PARAMETER Versions
     Revit years to deploy (default: every "C:\Program Files\Autodesk\Revit <year>" found).
@@ -9,7 +9,7 @@
     Skip the naming unit tests.
 
 .NOTES
-    Close Revit first: it locks the bridge DLLs while it runs.
+    Close Revit first: it locks the add-in DLLs while it runs.
 #>
 param(
     [int[]] $Versions,
@@ -20,7 +20,7 @@ $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 
 if (Get-Process Revit -ErrorAction SilentlyContinue) {
-    throw "Revit is running and locks the bridge DLLs. Close it and run this again."
+    throw "Revit is running and locks the add-in DLLs. Close it and run this again."
 }
 
 if (-not $Versions) {
@@ -43,10 +43,13 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "TypeScript build failed" }
 } finally { Pop-Location }
 
+# The bridge is the Modules\Mcp project of the Frata Tools Revit repo; building FrataTools deploys it with the other add-ins.
+$frataTools = Join-Path $root '..rata-tools-revitrata-tools-revit\FrataTools\FrataTools.csproj'
+if (-not (Test-Path $frataTools)) { throw "FrataTools.csproj not found at $frataTools" }
 foreach ($year in $Versions) {
-    Write-Host "== Bridge for Revit $year" -ForegroundColor Cyan
-    dotnet build (Join-Path $root 'bridge\FrataToolsMcpBridge.csproj') -c "Debug R$($year % 100)" --nologo -v q
-    if ($LASTEXITCODE -ne 0) { throw "Bridge build failed for Revit $year" }
+    Write-Host "== Frata Tools (with MCP bridge) for Revit $year" -ForegroundColor Cyan
+    dotnet build $frataTools -c "Debug R$($year % 100)" --nologo -v q
+    if ($LASTEXITCODE -ne 0) { throw "Frata Tools build failed for Revit $year" }
 }
 
 Write-Host "`nDeployed for Revit $($Versions -join ', '). Restart Revit and Claude Desktop to load the changes." -ForegroundColor Green

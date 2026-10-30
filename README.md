@@ -3,7 +3,7 @@
 Claude <-> Revit via MCP. Works with Revit 2022-2027.
 
 ```
-Claude --stdio--> server/ (TypeScript MCP) --HTTP 127.0.0.1:478xx--> bridge/ (C# Revit add-in) --ExternalEvent--> Revit API / Frata add-ins
+Claude --stdio--> server/ (TypeScript MCP) --HTTP 127.0.0.1:478xx--> the Mcp module of Frata Tools (C#, inside Revit) --ExternalEvent--> Revit API / Frata add-ins
 ```
 
 ## What you can do with it
@@ -24,13 +24,12 @@ Every tool that changes the model runs as a **preview (`dryRun`) by default**. C
 ## Installation
 There are two parts. Install both: the **add-in** (inside Revit) and the **connector** (inside Claude).
 
-### Step 1. Install the Revit add-in (the bridge)
+### Step 1. Install Frata Tools (it includes the bridge)
 1. Close Revit.
-2. Download the add-in zip for your Revit version from the [Releases](https://github.com/jamess166/frata-tools-mcp/releases) page.
-3. Unzip it into `%APPDATA%\Autodesk\Revit\Addins\<your Revit year>\` (paste that path in the Windows Explorer address bar). You should end up with `FrataToolsMcpBridge.addin` and a `FrataToolsMcpBridge` folder side by side.
-4. Open Revit. If Revit asks whether to load the add-in, choose **Always Load**.
+2. Install or update **Frata Tools** with its installer. The MCP bridge is part of it (module `Mcp`), so there is no separate add-in to copy.
+3. Open Revit. If Revit asks whether to load the add-in, choose **Always Load**.
 
-The add-in only listens on your own computer (`127.0.0.1`), so nothing is exposed to the network.
+The bridge only listens on your own computer (`127.0.0.1`), so nothing is exposed to the network.
 
 ### Step 2. Install the connector in Claude
 **Claude Desktop (easiest):**
@@ -52,8 +51,8 @@ Node.js 18 or newer must be installed for the Claude Code option.
 ## Troubleshooting
 | Problem | What to do |
 |---|---|
-| "No Revit with the FrataToolsMcpBridge add-in was found" | Revit must be open with a project loaded, and the add-in must be loaded (check the `.addin` file is in the right year folder). Restart Revit after copying it. |
-| Two copies of the add-in load / old version still running | Delete any old `McpRevitBridge.addin` and `McpRevitBridge` folder from the same Addins folder. |
+| "No Revit with the FrataToolsMcpBridge add-in was found" | Revit must be open with a project loaded, and Frata Tools must be installed for that Revit year. Restart Revit after installing or updating it. |
+| Two copies of the add-in load / old version still running | Delete any old `McpRevitBridge.addin` / `FrataToolsMcpBridge.addin` and their folders from the Addins folder: the bridge now loads from Frata Tools. |
 | Several Revit versions open and Claude uses the wrong one | Ask Claude to use a specific version, or set `REVIT_VERSION=2025` in the connector's environment. |
 | Copying the add-in fails because a file is in use | Close Revit first. |
 
@@ -106,19 +105,19 @@ The server picks the newest running Revit. Force one with `REVIT_VERSION=2025` (
 - Claude Desktop bundle: see `server/manifest.json`; pack a staging copy with production dependencies using `npx mcpb pack`.
 
 ### Quick deploy
-`.\deploy.ps1` runs the naming tests (`tests/NamingTests`), builds the server and deploys the bridge to every installed Revit version. Close Revit first.
+`.\deploy.ps1` runs the naming tests (`tests/NamingTests`), builds the server and builds Frata Tools (which hosts the bridge) for every installed Revit version. Close Revit first.
 
 ### Build
 - Server: `cd server && npm install && npm run build`
-- Bridge, one version: `cd bridge && dotnet build FrataToolsMcpBridge.csproj -c "Debug R26"` (post-build copies to `%APPDATA%\Autodesk\Revit\Addins\<year>`).
-  Configurations `Debug R22` ... `Debug R27`. Compile-only check: add `-p:PostBuildEvent= -p:PublishAddinFiles=false`.
+- Bridge + Frata Tools, one version: `dotnet build ..rata-tools-revitrata-tools-revit\FrataTools\FrataTools.csproj -c "Debug R26"` (deploys to `%APPDATA%\Autodesk\Revit\Addins\<year>\FrataTools`). Configurations `Debug R22` ... `Debug R27`.
+- The bridge source is `Modules/Mcp` in the Frata Tools Revit repo; `tests/NamingTests` compiles its Revit-free files directly.
 
 ### Adding another add-in
-1. Add a `ProjectReference` in `bridge/FrataToolsMcpBridge.csproj` (conditioned on the Revit versions it supports).
-2. Add `bridge/Handlers/<Name>Handler.cs` and register it in `CommandRouter` (wrap in `#if REVITxxxx` if version-limited).
+1. Add a `ProjectReference` in `Modules/Mcp/_Mcp.csproj` (Frata Tools Revit repo) (conditioned on the Revit versions it supports).
+2. Add `Modules/Mcp/Handlers/<Name>Handler.cs` and register it in `CommandRouter` (wrap in `#if REVITxxxx` if version-limited).
 3. Add `server.registerTool(...)` in `server/src/tools/frata.ts`.
 
 ## License
 - The MCP server, the Claude Code plugin, the Claude Desktop bundle, the scripts and the docs are **MIT** licensed ([LICENSE](LICENSE)).
-- The Revit add-in (`bridge/`) and the Frata libraries are **not** open source. They are free to download but require an active Frata Tools subscription to use ([bridge/LICENSE.txt](bridge/LICENSE.txt)).
+- The Revit bridge (`Modules/Mcp` in Frata Tools) and the Frata libraries are **not** open source. They are free to download but require an active Frata Tools subscription to use ([FRATA-LICENSE.txt](FRATA-LICENSE.txt)).
 - Third-party components: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

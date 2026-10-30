@@ -1,28 +1,21 @@
 <#
 .SYNOPSIS
-    Builds everything that goes on the GitHub Releases page into .\dist:
-    one add-in zip per Revit year, the Claude Code plugin bundle and the Claude Desktop .mcpb.
-
-.PARAMETER Versions
-    Revit years to package (default: 2022-2027).
+    Builds everything for the GitHub Releases page into .\dist: the Claude Code plugin bundle and the Claude Desktop .mcpb.
 
 .PARAMETER SkipTests
     Skip the naming unit tests.
 
 .NOTES
-    Unlike deploy.ps1 this does not copy anything into %APPDATA%\Autodesk\Revit\Addins, so Revit can stay open.
-    Each zip holds FrataToolsMcpBridge.addin + the FrataToolsMcpBridge folder; users unzip it into
-    %APPDATA%\Autodesk\Revit\Addins\<year>\.
+    The Revit bridge is no longer released from this repo: it is the Modules\Mcp project of Frata Tools
+    (frata-tools-revit) and ships with the Frata Tools installer.
 #>
 param(
-    [int[]] $Versions = 2022..2027,
     [switch] $SkipTests
 )
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $dist = Join-Path $root 'dist'
-$name = 'FrataToolsMcpBridge'
 
 if (-not $SkipTests) {
     Write-Host "== Naming tests" -ForegroundColor Cyan
@@ -32,24 +25,6 @@ if (-not $SkipTests) {
 
 if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
 New-Item -ItemType Directory $dist | Out-Null
-
-foreach ($year in $Versions) {
-    Write-Host "== Bridge for Revit $year" -ForegroundColor Cyan
-    $csproj = Join-Path $root "bridge\$name.csproj"
-    dotnet build $csproj -c "Release R$($year % 100)" --nologo -v q -p:PostBuildEvent= -p:PublishAddinFiles=false
-    if ($LASTEXITCODE -ne 0) { throw "Bridge build failed for Revit $year" }
-
-    $out = Join-Path $root "bridge\bin\Release\$year"
-    if (-not (Test-Path $out)) { throw "Expected build output not found: $out" }
-
-    $stage = Join-Path $dist "stage-$year"
-    New-Item -ItemType Directory (Join-Path $stage $name) | Out-Null
-    Copy-Item (Join-Path $root "bridge\$name.addin") $stage
-    Copy-Item (Join-Path $root 'bridge\LICENSE.txt'), (Join-Path $root 'THIRD-PARTY-NOTICES.md') $stage
-    Copy-Item (Join-Path $out '*.dll') (Join-Path $stage $name)
-    Compress-Archive -Path (Join-Path $stage '*') -DestinationPath (Join-Path $dist "$name-Revit$year.zip")
-    Remove-Item $stage -Recurse -Force
-}
 
 Write-Host "== Server bundle (Claude Code plugin)" -ForegroundColor Cyan
 Push-Location (Join-Path $root 'server')

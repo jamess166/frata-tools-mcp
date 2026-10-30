@@ -23,5 +23,5 @@ SOFTWARE.
 ---
 Scope: this MIT license covers the MCP server (server/), the Claude Code plugin
 and Claude Desktop bundle (plugin/, server/manifest.json), the scripts and the
-documentation. It does NOT cover the Revit add-in (bridge/) or the Frata
-libraries it uses; those are under bridge/LICENSE.txt.
+documentation. It does NOT cover the Revit bridge (Frata Tools, Modules/Mcp) or the Frata
+libraries it uses; those are under FRATA-LICENSE.txt.
