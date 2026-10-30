@@ -1,27 +1,62 @@
 # mcp-revit
 
-Claude <-> Revit via MCP.
+Claude <-> Revit via MCP. Works with Revit 2022-2027.
 
 ```
-Claude --stdio--> server/ (TypeScript MCP) --HTTP 127.0.0.1:47800--> bridge/ (C# Revit add-in) --ExternalEvent--> Revit API / Frata add-ins
+Claude --stdio--> server/ (TypeScript MCP) --HTTP 127.0.0.1:478xx--> bridge/ (C# Revit add-in) --ExternalEvent--> Revit API / Frata add-ins
 ```
+
+Each Revit version listens on its own port, `47800 + (year % 100)` (2026 -> 47826), so several versions can be open at once.
+The server picks the newest running Revit. Force one with `REVIT_VERSION=2025` (or `REVIT_BRIDGE_URL`) in the MCP server `env`.
 
 ## Tools
-| MCP tool | Bridge command | Frata add-in |
+| MCP tool | Modifies model? | Built on (FrataLibrary) |
 |---|---|---|
-| `revit_ping` | `ping` | - |
-| `frata_measure_wall` | `frata.measureWall` | frata-tools-internal / MeasureWall |
+| `revit_ping` | no | lists running Revit versions |
+| `revit_get_selection` | no | `ElementDataReader` |
+| `revit_list_categories` | no | `GetElements.GetCategoriesWithInstances` |
+| `revit_list_parameters` | no | `GetElements.GetOrderedParametersForCategory` |
+| `revit_find_elements` | no | `ParameterRuleMatcher` (same rules as ParameterFiller) |
+| `revit_get_parameters` | no | `ElementDataReader` |
+| `revit_select_elements` | no (selection) | `Selection.SetElementIds` |
+| `revit_isolate_elements` / `revit_reset_isolation` | no (temporary view mode) | `IsolateElementsTemporary` |
+| `revit_naming_get_rules` | no | BimSyntax profile (`%APPDATA%\FrataTools\BimSyntax\profiles`) + its default catalogs |
+| `revit_naming_list_parameters` | no | discovers the parameters the targets really have (type parameters included), measurements first, BimSyntax's usual suggestions flagged; the model must ask the user which to use |
+| `revit_naming_get_context` | no | values of exactly the parameters the user chose (`include`), as displayed and as numbers in mm/m2/m3/deg |
+| `revit_naming_audit` | no | BimSyntax naming checks applied to current names |
+| `revit_naming_validate` | no | same checks applied to proposed names, plus duplicate/existing-name conflicts |
+| `revit_naming_get_config` | no | full BimSyntax config: fields per scope, separator, pattern, all catalogs |
+| `revit_naming_update_config` | edits the **BimSyntax profile file** (not the model); `dryRun` defaults to true | add/deactivate catalog codes, catalogs, fields, separator, pattern, per-scope rules (e.g. `views`). Validates, backs up to `%APPDATA%\FrataTools\BimSyntax\backups`, local profiles only, `saveAs` for a new profile |
+| `revit_naming_apply` | **yes**, `dryRun` defaults to true | `ElementNameRenameService` / `FamilyRenameService` / `ViewRenameService`; re-validates, renames only Ok items, max 500 per call. Views on sheets: asks (`decisionRequired`) whether to copy the current name into "Title on Sheet" first |
+| `revit_set_parameters` | **yes**, `dryRun` defaults to true | `ParameterValueWriter` |
+| `revit_fill_parameters` | **yes**, `dryRun` defaults to true | `ParameterRuleFillService` (same rules as ParameterFiller) |
+| `frata_transfer_parameters` | **yes**, `dryRun` defaults to true | frata-tools-revit / TransferParameters: copy or combine parameters in bulk (core helpers linked from the add-in). `format` display/number/raw; raw = the add-in's internal-units behaviour |
+| `frata_match_source_parameters` | no | frata-tools-revit / SuperMatch: the copyable parameters of a source element |
+| `frata_match_parameters` | **yes**, `dryRun` defaults to true | SuperMatch: copies chosen parameters from one source onto many targets (exact copy, same definition and storage type). With no `parameters` it only lists the candidates so the user chooses |
+| `frata_grids_list` | no | frata-tools-revit / GridAssigner: the project's grids and the config the add-in saved |
+| `frata_assign_grids` | **yes**, `dryRun` defaults to true | GridAssigner: writes grid labels ("Eje A y B - 3 y 4") using the add-in's own algorithm (linked); format = saved project config + overrides; auto-sync not exposed |
+| `frata_footing_rebar_options` | no | frata-tools-revit / FootingRebar: footings matching a code (Mark, Type Mark, type name, family), bar/hook/cover types, cover rule for footings |
+| `frata_create_footing_rebar` | **yes**, `dryRun` defaults to true | FootingRebar: bottom/top mesh from a spec read off a drawing (bar type + spacing per plan direction); the add-in's engine is linked. Checks cover first and asks (updateToMatch / keepElement / pickedOnly); asks for the outer layer; skips footings that already have rebar and angled footings |
+| `frata_cover_get_config` | no | Rebar cover by category: rules (category -> cover type per face), project cover types, host element counts |
+| `frata_cover_update_config` | edits the **rules file** (`%APPDATA%\FrataTools\RebarCover`); `dryRun` defaults to true | add/change/remove rules; validated, backed up, `saveAs` |
+| `frata_set_rebar_cover` | **yes**, `dryRun` defaults to true | sets the Rebar Cover parameters of host elements from the rule of their own category ("set the cover on all elements"); writes via FrataLibrary `ElementCover`; reports categories without a rule and missing cover types |
+| `frata_write_ids` | **yes**, `dryRun` defaults to true | frata-tools-revit / IDWriter: writes element ids into a text/integer parameter the user picks (auto-sync not exposed) |
+| `frata_levels_list` | no | project levels with elevations |
+| `frata_map_levels` | **yes**, `dryRun` defaults to true | frata-tools-revit / LevelMapper: auto-detect (add-in's own detection code, linked) or assign a level; keeps position by adjusting the offset; optional level-name text parameter. Level views not covered |
+| `frata_catalog_get` | no | frata-tools-revit / ParameterCatalog: the user's catalogs (parameter -> allowed values) from `%APPDATA%\FrataTools\ParameterCatalog\profiles` |
+| `frata_catalog_validate` | no | elements whose value is not allowed, grouped by wrong value with ids and a suggested fix; fix with `revit_set_parameters` |
+| `frata_catalog_update` | edits the **ParameterCatalog profile file**; `dryRun` defaults to true | add parameters, add/remove/replace allowed values; validates, backs up, local profiles only, `saveAs` for a new profile |
+| `frata_measure_wall` | **yes** (2026 build only) | frata-tools-internal / MeasureWall |
+
+## Quick deploy
+`.\deploy.ps1` runs the naming tests (`tests/NamingTests`), builds the server and deploys the bridge to every installed Revit version. Close Revit first.
 
 ## Build
 - Server: `cd server && npm install && npm run build`
-- Bridge: `cd bridge && dotnet build McpRevitBridge.csproj -c "Debug R26"` (post-build copies to `%APPDATA%\Autodesk\Revit\Addins\2026`)
-
-## Use
-1. Start Revit 2026 (the bridge starts with it), open a project.
-2. Open Claude Code in this folder and approve the `revit` server from `.mcp.json`.
-3. Ask Claude to call `revit_ping`, then `frata_measure_wall`.
+- Bridge, one version: `cd bridge && dotnet build McpRevitBridge.csproj -c "Debug R26"` (post-build copies to `%APPDATA%\Autodesk\Revit\Addins\<year>`).
+  Configurations `Debug R22` ... `Debug R27`. Compile-only check: add `-p:PostBuildEvent= -p:PublishAddinFiles=false`.
 
 ## Adding another add-in
-1. Add a `ProjectReference` to its csproj in `bridge/McpRevitBridge.csproj`.
-2. Add `bridge/Handlers/<Name>Handler.cs` and register it in `CommandRouter`.
-3. Add a `server.registerTool(...)` in `server/src/index.ts`.
+1. Add a `ProjectReference` in `bridge/McpRevitBridge.csproj` (conditioned on the Revit versions it supports).
+2. Add `bridge/Handlers/<Name>Handler.cs` and register it in `CommandRouter` (wrap in `#if REVITxxxx` if version-limited).
+3. Add `server.registerTool(...)` in `server/src/tools/frata.ts`.

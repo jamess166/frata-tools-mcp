@@ -1,0 +1,110 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Reuse the Frata internal solution's per-Revit-version build settings:
+         Debug|Release R22..R27 => Revit 2022..2027 (net48 / net8.0-windows / net10.0-windows). -->
+    <Import Project="D:\Developer\Autodesk\Revit\frata-tools-revit\frata-tools-internal\frata-tools-internal\Revit.props" />
+
+    <PropertyGroup>
+        <PackageId>McpRevitBridge</PackageId>
+        <Description>Local HTTP bridge that lets an MCP server drive Revit and the Frata add-ins.</Description>
+        <AssemblyName>$(PackageId)</AssemblyName>
+        <Product>$(PackageId)</Product>
+        <Version>0.2.0</Version>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="McpRevitBridge.addin" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Frata.Library.UI" Version="*" />
+        <PackageReference Include="Frata.Library" Version="$(RevitVersion).*" />
+    </ItemGroup>
+
+    <!-- BimSyntax defaults and context parameters, linked from the add-in so there is a single source of truth. -->
+    <PropertyGroup>
+        <BimSyntaxResources>D:\Developer\Autodesk\Revit\frata-tools-revit\frata-tools-revit\frata-tools-revit\Modules\Manage\Addins\BimSyntax\Resources</BimSyntaxResources>
+    </PropertyGroup>
+    <ItemGroup>
+        <EmbeddedResource Include="$(BimSyntaxResources)\Defaults.en-US.json" LogicalName="Naming.Defaults.en-US.json" />
+        <EmbeddedResource Include="$(BimSyntaxResources)\Defaults.es-ES.json" LogicalName="Naming.Defaults.es-ES.json" />
+        <EmbeddedResource Include="$(BimSyntaxResources)\ContextParameters.json" LogicalName="Naming.ContextParameters.json" />
+    </ItemGroup>
+
+    <!-- Pure (Revit-free) logic linked straight from frata-tools-revit so the MCP tool and the add-in cannot drift apart. -->
+    <PropertyGroup>
+        <TransferParametersCore>D:\Developer\Autodesk\Revit\frata-tools-revit\frata-tools-revit\frata-tools-revit\Modules\Manage\Addins\TransferParameters\Core</TransferParametersCore>
+    </PropertyGroup>
+    <ItemGroup>
+        <Compile Include="$(TransferParametersCore)\CombineComposer.cs" Link="Linked\TransferParameters\CombineComposer.cs" />
+        <Compile Include="$(TransferParametersCore)\DestinationValueParser.cs" Link="Linked\TransferParameters\DestinationValueParser.cs" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <ParameterCatalogObjects>D:\Developer\Autodesk\Revit\frata-tools-revit\frata-tools-revit\frata-tools-revit\Modules\Manage\Addins\ParameterCatalog\Object</ParameterCatalogObjects>
+    </PropertyGroup>
+    <ItemGroup>
+        <Compile Include="$(ParameterCatalogObjects)\CatalogEntry.cs" Link="Linked\ParameterCatalog\CatalogEntry.cs" />
+        <Compile Include="$(ParameterCatalogObjects)\ParameterCatalogData.cs" Link="Linked\ParameterCatalog\ParameterCatalogData.cs" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <LevelMapperRoot>D:\Developer\Autodesk\Revit\frata-tools-revit\frata-tools-revit\frata-tools-revit\Modules\Manage\Addins\LevelMapper</LevelMapperRoot>
+    </PropertyGroup>
+    <ItemGroup>
+        <!-- The add-in's own level detection, so the MCP tool and the add-in always agree. -->
+        <Compile Include="$(LevelMapperRoot)\Core\LevelDetectionMath.cs" Link="Linked\LevelMapper\LevelDetectionMath.cs" />
+        <Compile Include="$(LevelMapperRoot)\Services\LevelMappingService.cs" Link="Linked\LevelMapper\LevelMappingService.cs" />
+        <Compile Include="$(LevelMapperRoot)\Services\ElementExtentsService.cs" Link="Linked\LevelMapper\ElementExtentsService.cs" />
+        <Compile Include="$(LevelMapperRoot)\Model\Enums.cs" Link="Linked\LevelMapper\Enums.cs" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <GridAssignerRoot>D:\Developer\Autodesk\Revit\frata-tools-revit\frata-tools-revit\frata-tools-revit\Modules\Manage\Addins\GridAssigner</GridAssignerRoot>
+    </PropertyGroup>
+    <ItemGroup>
+        <!-- The add-in's grid geometry and label algorithm, and the config it saves in the project. Everything except its selection prompt, auto-sync and UI. -->
+        <Compile Include="$(GridAssignerRoot)\Model\GridAssignerConfig.cs"           Link="Linked\GridAssigner\GridAssignerConfig.cs" />
+        <Compile Include="$(GridAssignerRoot)\Services\DataStorageService.cs"        Link="Linked\GridAssigner\DataStorageService.cs" />
+        <Compile Include="$(GridAssignerRoot)\Core\GridModels.cs"                    Link="Linked\GridAssigner\GridModels.cs" />
+        <Compile Include="$(GridAssignerRoot)\Core\GridCollector.cs"                 Link="Linked\GridAssigner\GridCollector.cs" />
+        <Compile Include="$(GridAssignerRoot)\Core\GridLabelFormatter.cs"            Link="Linked\GridAssigner\GridLabelFormatter.cs" />
+        <Compile Include="$(GridAssignerRoot)\Core\GridRangeFinder.cs"               Link="Linked\GridAssigner\GridRangeFinder.cs" />
+        <Compile Include="$(GridAssignerRoot)\Core\GridContainmentTester.cs"         Link="Linked\GridAssigner\GridContainmentTester.cs" />
+        <Compile Include="$(GridAssignerRoot)\Core\GridDistanceHelper.cs"            Link="Linked\GridAssigner\GridDistanceHelper.cs" />
+        <Compile Include="$(GridAssignerRoot)\Core\GridSeparator.cs"                 Link="Linked\GridAssigner\GridSeparator.cs" />
+        <Compile Include="$(GridAssignerRoot)\Core\GridFormatHelper.cs"              Link="Linked\GridAssigner\GridFormatHelper.cs" />
+        <Compile Include="$(GridAssignerRoot)\Core\GridFormatHelper.Pure.cs"         Link="Linked\GridAssigner\GridFormatHelper.Pure.cs" />
+        <Compile Include="$(GridAssignerRoot)\Core\GridDiagnosticsLogger.cs"         Link="Linked\GridAssigner\GridDiagnosticsLogger.cs" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <FootingRebarRoot>D:\Developer\Autodesk\Revit\frata-tools-revit\frata-tools-revit\frata-tools-revit\Modules\Structure\Addins\FootingRebar</FootingRebarRoot>
+    </PropertyGroup>
+    <ItemGroup>
+        <!-- The add-in's rebar creation engine and its request/layout model, so bars are placed exactly as the add-in places them. -->
+        <Compile Include="$(FootingRebarRoot)\Services\FootingRebarCreationService.cs" Link="Linked\FootingRebar\FootingRebarCreationService.cs" />
+        <Compile Include="$(FootingRebarRoot)\Model\FootingRebarRequest.cs"           Link="Linked\FootingRebar\FootingRebarRequest.cs" />
+        <Compile Include="$(FootingRebarRoot)\Model\FootingRebarLayout.cs"            Link="Linked\FootingRebar\FootingRebarLayout.cs" />
+        <Compile Include="$(FootingRebarRoot)\Model\MeshMode.cs"                      Link="Linked\FootingRebar\MeshMode.cs" />
+    </ItemGroup>
+
+    <!-- Add-in specific tools. Each add-in is only referenced for the Revit versions it is built for
+         (MeasureWall pins Frata.Library 2026.x, so it is 2026-only until it floats like the others). -->
+    <ItemGroup Condition="'$(RevitVersion)' == '2026'">
+        <ProjectReference Include="D:\Developer\Autodesk\Revit\frata-tools-revit\frata-tools-internal\frata-tools-internal\Addins\MeasureWall\MeasureWall.csproj" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(RevitVersion)' != '2026'">
+        <Compile Remove="Handlers\MeasureWallHandler.cs" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <AddinDir>$(AppData)\Autodesk\Revit\Addins\$(RevitVersion)</AddinDir>
+        <PostBuildEvent>
+            if not exist "$(AddinDir)\McpRevitBridge\" mkdir "$(AddinDir)\McpRevitBridge\"
+            copy "$(MSBuildProjectDirectory)\McpRevitBridge.addin" "$(AddinDir)"
+            copy "$(TargetDir)*.dll" "$(AddinDir)\McpRevitBridge"
+        </PostBuildEvent>
+    </PropertyGroup>
+
+</Project>

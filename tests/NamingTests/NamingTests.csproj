@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Tests for the Revit-free naming logic. The sources are compiled in directly, so no Revit install or add-in build is needed. -->
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>disable</Nullable>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Compile Include="..\..\bridge\Naming\NamingModels.cs" />
+        <Compile Include="..\..\bridge\Naming\NamingValidator.cs" />
+        <Compile Include="..\..\bridge\Naming\NamingConfigEditor.cs" />
+        <Compile Include="..\..\bridge\Naming\StringCompat.cs" />
+        <Compile Include="..\..\bridge\Cover\CoverMap.cs" />
+        <Compile Include="..\..\bridge\Footing\FootingAxes.cs" />
+        <Compile Include="..\..\bridge\Footing\BarSize.cs" />
+        <Compile Include="..\..\bridge\Catalog\CatalogMatcher.cs" />
+        <Compile Include="..\..\bridge\Catalog\CatalogEditor.cs" />
+        <!-- The catalog data classes, straight from the ParameterCatalog add-in -->
+        <Compile Include="D:\Developer\Autodesk\Revit\frata-tools-revit\frata-tools-revit\frata-tools-revit\Modules\Manage\Addins\ParameterCatalog\Object\CatalogEntry.cs" Link="Linked\CatalogEntry.cs" />
+        <Compile Include="D:\Developer\Autodesk\Revit\frata-tools-revit\frata-tools-revit\frata-tools-revit\Modules\Manage\Addins\ParameterCatalog\Object\ParameterCatalogData.cs" Link="Linked\ParameterCatalogData.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+        <PackageReference Include="xunit" Version="2.9.2" />
+        <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    </ItemGroup>
+
+</Project>
