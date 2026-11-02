@@ -104,12 +104,15 @@ The server picks the newest running Revit. Force one with `REVIT_VERSION=2025` (
 - Claude Code plugin: `cd server && npm run bundle` regenerates `plugin/frata-tools-mcp/server/index.js` (single file, no `node_modules`). Commit it.
 - Claude Desktop bundle: see `server/manifest.json`; pack a staging copy with production dependencies using `npx mcpb pack`.
 
-### Quick deploy
-`.\deploy.ps1` runs the naming tests (`tests/NamingTests`), builds the server and builds Frata Tools (which hosts the bridge) for every installed Revit version. Close Revit first.
+### Register the server in your Claude config
+`.\install-mcp.ps1` adds the `revit` server (`server\build\index.js`) to your Claude config. A `.bak` copy is written first.
+- Claude Code (default): `.\install-mcp.ps1`
+- Claude Desktop: `.\install-mcp.ps1 -Target ClaudeDesktop` (finds the config under `%LOCALAPPDATA%\Claude-Data`), or pass `-ConfigPath <file>`.
+- `-Build` runs `npm install` and the build first. Restart Claude afterwards.
 
 ### Build
 - Server: `cd server && npm install && npm run build`
-- Bridge + Frata Tools, one version: `dotnet build ..rata-tools-revitrata-tools-revit\FrataTools\FrataTools.csproj -c "Debug R26"` (deploys to `%APPDATA%\Autodesk\Revit\Addins\<year>\FrataTools`). Configurations `Debug R22` ... `Debug R27`.
+- Bridge + Frata Tools, one version: `dotnet build ..\frata-tools-revit\frata-tools-revit\FrataTools\FrataTools.csproj -c "Debug R26"` (deploys to `%APPDATA%\Autodesk\Revit\Addins\<year>\FrataTools`). Configurations `Debug R22` ... `Debug R27`.
 - The bridge source is `Modules/Mcp` in the Frata Tools Revit repo; `tests/NamingTests` compiles its Revit-free files directly.
 
 ### Adding another add-in
