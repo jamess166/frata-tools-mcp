@@ -2,7 +2,7 @@ using FrataToolsMcpBridge.Naming;
 
 namespace NamingTests;
 
-/// <summary>A small profile shaped like the user's BimSyntax "Default": Discipline-Use-Subtype-Element-Description, separator "-".</summary>
+/// <summary>A small profile shaped like the user's Nomen "Default": Discipline-Use-Subtype-Element-Description, separator "-".</summary>
 internal static class TestProfile
 {
     public static NamingProfile Create(bool withOwnCatalogs = true) => new()

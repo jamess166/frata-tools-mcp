@@ -126,6 +126,38 @@
       "description": "revit naming audit"
     },
     {
+      "name": "frata_hatch_find_duplicates",
+      "description": "frata hatch find duplicates"
+    },
+    {
+      "name": "frata_hatch_merge",
+      "description": "frata hatch merge"
+    },
+    {
+      "name": "frata_text_find_duplicates",
+      "description": "frata text find duplicates"
+    },
+    {
+      "name": "frata_text_merge",
+      "description": "frata text merge"
+    },
+    {
+      "name": "frata_filters_list_unused",
+      "description": "frata filters list unused"
+    },
+    {
+      "name": "frata_filters_delete_unused",
+      "description": "frata filters delete unused"
+    },
+    {
+      "name": "frata_dwg_list",
+      "description": "frata dwg list"
+    },
+    {
+      "name": "frata_dwg_delete",
+      "description": "frata dwg delete"
+    },
+    {
       "name": "revit_naming_get_config",
       "description": "revit naming get config"
     },

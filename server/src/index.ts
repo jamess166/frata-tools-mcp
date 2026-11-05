@@ -7,6 +7,7 @@ import { registerFrataTools } from "./tools/frata.js";
 import { registerGenericTools } from "./tools/generic.js";
 import { registerNamingConfigTools } from "./tools/namingConfig.js";
 import { registerNamingTools } from "./tools/naming.js";
+import { registerNomenTools } from "./tools/nomen.js";
 import { registerWriteTools } from "./tools/write.js";
 
 const server = new McpServer({ name: "frata-tools-mcp", version: "0.2.0" });
@@ -14,6 +15,7 @@ const server = new McpServer({ name: "frata-tools-mcp", version: "0.2.0" });
 registerGenericTools(server);
 registerNamingTools(server);
 registerNamingConfigTools(server);
+registerNomenTools(server);
 registerWriteTools(server);
 registerFrataTools(server);
 registerCatalogTools(server);

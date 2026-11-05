@@ -117,7 +117,7 @@ public class NamingConfigEditorTests
     }
 
     [Fact]
-    public void The_saved_file_uses_the_property_names_BimSyntax_expects_and_keeps_unknown_keys()
+    public void The_saved_file_uses_the_property_names_Nomen_expects_and_keeps_unknown_keys()
     {
         var json = JObject.Parse("""
             { "name":"Test","separator":"-","globalNamePattern":"","generalRule":[{"Label":"A","FieldType":"Free","IsRequired":true}],

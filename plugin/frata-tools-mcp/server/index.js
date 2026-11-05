@@ -2190,14 +2190,14 @@ var require_resolve = __commonJS({
       "enum",
       "const"
     ]);
-    function inlineRef(schema, limit3 = true) {
+    function inlineRef(schema, limit4 = true) {
       if (typeof schema == "boolean")
         return true;
-      if (limit3 === true)
+      if (limit4 === true)
         return !hasRef(schema);
-      if (!limit3)
+      if (!limit4)
         return false;
-      return countKeys(schema) <= limit3;
+      return countKeys(schema) <= limit4;
     }
     exports.inlineRef = inlineRef;
     var REF_KEYWORDS = /* @__PURE__ */ new Set([
@@ -37149,7 +37149,7 @@ function registerGenericTools(server2) {
 
 // src/tools/namingConfig.ts
 var fieldProps = {
-  label: external_exports.string().describe("Field name shown in BimSyntax, e.g. Discipline"),
+  label: external_exports.string().describe("Field name shown in Nomen, e.g. Discipline"),
   fieldType: external_exports.enum(["Catalog", "Free"]).describe("Catalog = value must be a code of a catalog; Free = free text with character/length rules"),
   isRequired: external_exports.boolean(),
   defaultValue: external_exports.string().describe("Pre-filled value; for Catalog fields it should be an active code"),
@@ -37157,7 +37157,8 @@ var fieldProps = {
   allowedCharacters: external_exports.string().describe("Free fields: extra characters allowed besides letters/digits (a space counts only if listed)"),
   forbiddenCharacters: external_exports.string().describe("Free fields: characters never allowed"),
   maxLength: external_exports.number().int().min(0).nullable().describe("Free fields: maximum length, null = no limit"),
-  separatorBefore: external_exports.string().describe("Separator placed before this field; empty = the profile separator")
+  separatorBefore: external_exports.string().describe("Separator placed before this field; empty = the profile separator"),
+  dependsOn: external_exports.string().describe("Catalog fields: label of another field of the same rule whose value decides which codes of this catalog apply (empty = independent). Each catalog entry then has 'appliesWhen' (codes of that field)")
 };
 var fullField = external_exports.object(fieldProps).partial({
   fieldType: true,
@@ -37167,16 +37168,18 @@ var fullField = external_exports.object(fieldProps).partial({
   allowedCharacters: true,
   forbiddenCharacters: true,
   maxLength: true,
-  separatorBefore: true
+  separatorBefore: true,
+  dependsOn: true
 });
+var appliesWhen = external_exports.array(external_exports.string()).optional().describe("Codes of the parent field (see a field's dependsOn) this code applies for; empty/omitted = always. The same code can be added again with other conditions");
 var scope = external_exports.string().optional().describe("'general' (default) or a scope key such as views, types, families, plans, view_templates, tables, materials");
 var change3 = external_exports.discriminatedUnion("op", [
   external_exports.object({ op: external_exports.literal("setSeparator"), value: external_exports.string().min(1) }),
   external_exports.object({ op: external_exports.literal("setGlobalNamePattern"), value: external_exports.string().describe("Regex every name must match; empty clears it") }),
-  external_exports.object({ op: external_exports.literal("addCatalogGroup"), group: external_exports.string(), items: external_exports.array(external_exports.object({ code: external_exports.string(), description: external_exports.string().optional(), isActive: external_exports.boolean().optional() })).optional() }),
+  external_exports.object({ op: external_exports.literal("addCatalogGroup"), group: external_exports.string(), items: external_exports.array(external_exports.object({ code: external_exports.string(), description: external_exports.string().optional(), isActive: external_exports.boolean().optional(), appliesWhen })).optional() }),
   external_exports.object({ op: external_exports.literal("removeCatalogGroup"), group: external_exports.string() }),
-  external_exports.object({ op: external_exports.literal("addCatalogItem"), group: external_exports.string(), code: external_exports.string(), description: external_exports.string().optional(), isActive: external_exports.boolean().optional() }),
-  external_exports.object({ op: external_exports.literal("updateCatalogItem"), group: external_exports.string(), code: external_exports.string(), description: external_exports.string().optional(), isActive: external_exports.boolean().optional() }),
+  external_exports.object({ op: external_exports.literal("addCatalogItem"), group: external_exports.string(), code: external_exports.string(), description: external_exports.string().optional(), isActive: external_exports.boolean().optional(), appliesWhen }),
+  external_exports.object({ op: external_exports.literal("updateCatalogItem"), group: external_exports.string(), code: external_exports.string(), description: external_exports.string().optional(), isActive: external_exports.boolean().optional(), appliesWhen }),
   external_exports.object({ op: external_exports.literal("removeCatalogItem"), group: external_exports.string(), code: external_exports.string() }),
   external_exports.object({ op: external_exports.literal("addField"), scope, field: fullField, afterLabel: external_exports.string().optional().describe("Insert after this field; default = at the end") }),
   external_exports.object({ op: external_exports.literal("updateField"), scope, label: external_exports.string(), set: fullField.partial().describe("Only the properties to change") }),
@@ -37189,8 +37192,8 @@ function registerNamingConfigTools(server2) {
   server2.registerTool(
     "revit_naming_get_config",
     {
-      description: "Reads the user's BimSyntax configuration: separator, global pattern, the fields of the general rule and of each scope-specific rule, and ALL catalogs (code, description, active) including which fields use each one. Use it before proposing any config change. Read-only.",
-      inputSchema: { profile: external_exports.string().optional().describe("Local BimSyntax profile name; default = the one BimSyntax used last") },
+      description: "Reads the user's Nomen configuration: separator, global pattern, the fields of the general rule and of each scope-specific rule, and ALL catalogs (code, description, active) including which fields use each one. Use it before proposing any config change. Read-only.",
+      inputSchema: { profile: external_exports.string().optional().describe("Local Nomen profile name; default = the one Nomen used last") },
       annotations: { readOnlyHint: true }
     },
     (args) => run("revit.naming.getConfig", args)
@@ -37198,9 +37201,9 @@ function registerNamingConfigTools(server2) {
   server2.registerTool(
     "revit_naming_update_config",
     {
-      description: "EDITS the BimSyntax configuration file (not the Revit model): add/rename/deactivate catalog codes (e.g. a new specialty), add catalogs, change fields, separator, global pattern, or give a scope such as 'views' its own naming rule. All changes are applied to a copy and validated (codes containing the separator, duplicates, missing catalogs, invalid regex, ...); nothing is saved if there is an error. dryRun defaults to true: show the user the 'changes' and 'warnings' and get their OK before passing dryRun=false. A real save backs up the previous file first. Only local profiles are edited; use saveAs to create a new profile instead of changing the current one. Prefer deactivating a code (updateCatalogItem isActive=false) over removing it: names already using a removed code become invalid.",
+      description: "EDITS the Nomen configuration file (not the Revit model): add/rename/deactivate catalog codes (e.g. a new specialty), add catalogs, change fields, separator, global pattern, or give a scope such as 'views' its own naming rule. All changes are applied to a copy and validated (codes containing the separator, duplicates, missing catalogs, invalid regex, ...); nothing is saved if there is an error. dryRun defaults to true: show the user the 'changes' and 'warnings' and get their OK before passing dryRun=false. A real save backs up the previous file first. Only local profiles are edited; use saveAs to create a new profile instead of changing the current one. Prefer deactivating a code (updateCatalogItem isActive=false) over removing it: names already using a removed code become invalid.",
       inputSchema: {
-        profile: external_exports.string().optional().describe("Local profile to change; default = the one BimSyntax used last"),
+        profile: external_exports.string().optional().describe("Local profile to change; default = the one Nomen used last"),
         saveAs: external_exports.string().optional().describe("Save the result as a NEW profile with this name, leaving the original untouched"),
         changes: external_exports.array(change3).min(1),
         dryRun: external_exports.boolean().default(true).describe("Default true: validates and previews, writes nothing. Pass false ONLY after the user approved the changes.")
@@ -37212,12 +37215,49 @@ function registerNamingConfigTools(server2) {
 }
 
 // src/tools/naming.ts
-var scope2 = external_exports.enum(["types", "families", "views"]).default("types").describe(
-  "types = element types (e.g. door types); families = loadable families; views = plans, sections, elevations, details, drafting views, legends and 3D views (not sheets, schedules or templates). Type names are unique per family, family names per document, view names per view type."
+var scope2 = external_exports.enum([
+  "types",
+  "families",
+  "views",
+  "filled_regions",
+  "hatch",
+  "line_types",
+  "line_styles",
+  "text_types",
+  "arrows",
+  "dimensions",
+  "materials",
+  "filters",
+  "view_templates",
+  "tables",
+  "plans",
+  "dwg"
+]).default("types").describe(
+  "types = element types, including system types such as walls, floors and roofs (e.g. door types); families = loadable families; views = plans, sections, elevations, details, drafting views, legends and 3D views. The other Nomen tabs can be renamed too: filled_regions (Hatch types), hatch (Fill Patterns), line_types, line_styles, text_types, arrows, dimensions (dimension types), materials, filters (view filters), view_templates, tables (schedules), plans (sheets) and dwg (the name of each CAD import or link: give the id of any of its placements from frata_dwg_list, the result reports the id of the file's type; a DWG has one name). Type names are unique per family, family names per document, view names per view type, and the names of the other tabs among their own kind."
+);
+var readScope = external_exports.enum([
+  "types",
+  "families",
+  "views",
+  "filled_regions",
+  "hatch",
+  "line_types",
+  "line_styles",
+  "text_types",
+  "arrows",
+  "dimensions",
+  "materials",
+  "filters",
+  "view_templates",
+  "tables",
+  "plans",
+  "dwg"
+]).default("types").describe(
+  "Same as the scope of the other naming tools, plus the other Nomen tabs, for reading only: filled_regions (Hatch), hatch (Fill Patterns), line_types, line_styles, text_types, arrows, dimensions, materials, filters, view_templates, tables (schedules), plans (sheets) and dwg (CAD imports and links). For those, revit_naming_get_context returns 'facts' (patterns, colors, line weights...) instead of parameters, which is what to use to propose their names. Validate and apply support them too, dwg included (the name of the reference, not the file on disk)."
 );
 var categories = external_exports.array(external_exports.string()).optional().describe(`BuiltInCategory names, e.g. ["OST_Doors"]. Required for scope 'types'; optional for 'families'; ignored for 'views'.`);
 var viewTypes = external_exports.array(external_exports.string()).optional().describe("Only for scope 'views': ViewType names such as FloorPlan, CeilingPlan, Section, Elevation, Detail, DraftingView, Legend, ThreeD. Omit for all.");
-var profile3 = external_exports.string().optional().describe("BimSyntax profile name. Default: the profile BimSyntax last used, else 'Default'.");
+var profile3 = external_exports.string().optional().describe("Nomen profile name. Default: the profile Nomen last used, else 'Default'.");
 var limit2 = external_exports.number().int().min(1).max(2e3).optional().describe("Max rows (default 200)");
 var offset = external_exports.number().int().min(0).optional().describe("Skip this many rows, to page through a large model");
 var sheetTitleChoice = external_exports.enum(["keepCurrentName", "followNewName"]).describe(
@@ -37235,8 +37275,8 @@ function registerNamingTools(server2) {
   server2.registerTool(
     "revit_naming_get_rules",
     {
-      description: "STEP 1 of naming. Returns the user's BimSyntax naming rule: ordered fields (Catalog fields with their allowed codes + descriptions, Free fields with allowed/forbidden characters and max length), separator, global regex pattern, and an example. Read it before proposing any name; the field values come from the user's rule and from the parameters THEY choose, never from your own assumptions. Read-only.",
-      inputSchema: { profile: profile3, scope: scope2 },
+      description: "STEP 1 of naming. Returns the user's Nomen naming rule: ordered fields (Catalog fields with their allowed codes + descriptions, Free fields with allowed/forbidden characters and max length), separator, global regex pattern, and an example. Read it before proposing any name; the field values come from the user's rule and from the parameters THEY choose, never from your own assumptions. Read-only.",
+      inputSchema: { profile: profile3, scope: readScope },
       annotations: { readOnlyHint: true }
     },
     (args) => run("revit.naming.getRules", args)
@@ -37244,7 +37284,7 @@ function registerNamingTools(server2) {
   server2.registerTool(
     "revit_naming_list_parameters",
     {
-      description: "STEP 2 of naming: DISCOVER which parameters the elements really have, so the user can say which ones drive the names. Includes type parameters (e.g. a door type's Width/Height). Returns measurement parameters first (length, area, volume, angle), flags the ones BimSyntax usually suggests for the category, and shows how many elements have each filled in plus sample values. NEVER pick the parameters yourself: present the measurements found (for example 'I found Width and Height on these door types - use them?') and the other relevant ones, wait for the user's answer, and only then call revit_naming_get_context with exactly those names. Read-only.",
+      description: "STEP 2 of naming: DISCOVER which parameters the elements really have, so the user can say which ones drive the names. Includes type parameters (e.g. a door type's Width/Height). Returns measurement parameters first (length, area, volume, angle), flags the ones Nomen usually suggests for the category, and shows how many elements have each filled in plus sample values. NEVER pick the parameters yourself: present the measurements found (for example 'I found Width and Height on these door types - use them?') and the other relevant ones, wait for the user's answer, and only then call revit_naming_get_context with exactly those names. Read-only.",
       inputSchema: { scope: scope2, categories, viewTypes, limit: limit2 },
       annotations: { readOnlyHint: true }
     },
@@ -37253,9 +37293,9 @@ function registerNamingTools(server2) {
   server2.registerTool(
     "revit_naming_get_context",
     {
-      description: "STEP 3 of naming. For types, families or views: id, current name, family, how many instances use it, and the values of EXACTLY the parameters in 'include' (the ones the user chose after revit_naming_list_parameters). Returns each value as Revit displays it ('parameters') and, for lengths/areas/volumes/angles, a plain number in mm / m2 / m3 / deg ('measures') to build names from. Nothing is added automatically. Pages with limit/offset. Read-only.",
+      description: "STEP 3 of naming. For types, families or views: id, current name, family, how many instances use it, and the values of EXACTLY the parameters in 'include' (the ones the user chose after revit_naming_list_parameters). Returns each value as Revit displays it ('parameters') and, for lengths/areas/volumes/angles, a plain number in mm / m2 / m3 / deg ('measures') to build names from. Nothing is added automatically. For the other scopes (see 'scope') it returns 'facts' instead: ordered key/value descriptions such as the look, fill patterns, colors, line weight and masking of a hatch, plus a one-line 'summary'; 'include' is ignored there. Pages with limit/offset. Read-only.",
       inputSchema: {
-        scope: scope2,
+        scope: readScope,
         categories,
         viewTypes,
         offset,
@@ -37269,9 +37309,9 @@ function registerNamingTools(server2) {
   server2.registerTool(
     "revit_naming_audit",
     {
-      description: "Checks the CURRENT names against the BimSyntax rule and reports what is inconsistent: invalid catalog codes, missing required fields, disallowed characters, wrong structure, global-pattern mismatch. Returns counts, the most common problems and the non-compliant elements. Read-only.",
+      description: "Checks the CURRENT names against the Nomen rule and reports what is inconsistent: invalid catalog codes, missing required fields, disallowed characters, wrong structure, global-pattern mismatch. Returns counts, the most common problems and the non-compliant elements. Read-only.",
       inputSchema: {
-        scope: scope2,
+        scope: readScope,
         categories,
         viewTypes,
         profile: profile3,
@@ -37286,7 +37326,7 @@ function registerNamingTools(server2) {
   server2.registerTool(
     "revit_naming_validate",
     {
-      description: "STEP 3 of naming. Validates PROPOSED names before anything is renamed. Give each item either 'fields' ({FieldLabel: value}; the name is composed like BimSyntax, missing fields use their default) or a finished 'name'. Checks every field value (catalog code, characters, length, value containing the separator), Revit-illegal characters, the global pattern, names that already exist in the same family/document, and duplicates inside the batch. Returns Ok/Warning/Error plus issues per item. Read-only; this tool never renames.",
+      description: "STEP 3 of naming. Validates PROPOSED names before anything is renamed. Give each item either 'fields' ({FieldLabel: value}; the name is composed like Nomen, missing fields use their default) or a finished 'name'. Checks every field value (catalog code, characters, length, value containing the separator), Revit-illegal characters, the global pattern, names that already exist in the same family/document, and duplicates inside the batch. Returns Ok/Warning/Error plus issues per item. Read-only; this tool never renames.",
       inputSchema: {
         scope: scope2,
         profile: profile3,
@@ -37299,11 +37339,12 @@ function registerNamingTools(server2) {
   server2.registerTool(
     "revit_naming_apply",
     {
-      description: "STEP 4 of naming. MODIFIES the model (when dryRun=false): renames types, families or views. Takes the same items as revit_naming_validate and re-validates them itself; only items that come out Ok AND change the name are renamed, everything else is skipped and reported with its reasons. One undo step, max 500 per call. Workflow: validate first, then call this with dryRun=true and show the user the from -> to list, and only pass dryRun=false after the user approves. VIEWS ON SHEETS: if a rename would change the text shown on a sheet (the view is on a sheet and its 'Title on Sheet' is empty), the call returns decisionRequired=true and writes nothing. You MUST then ask the user whether the sheet should keep the current name (keepCurrentName: the current name is copied into 'Title on Sheet', then the view is renamed with the standard) or follow the new name (followNewName), and call again with sheetTitleMode (all views) and/or sheetTitle per item. Never choose for the user.",
+      description: "STEP 4 of naming. MODIFIES the model (when dryRun=false): renames types, families, views or the elements of the other Nomen tabs (hatch types, fill patterns, line patterns and styles, text types, arrows, dimension types, materials, view filters, view templates, schedules, sheets, DWG references). Takes the same items as revit_naming_validate and re-validates them itself; only items that come out Ok AND change the name are renamed, everything else is skipped and reported with its reasons. One undo step, max 500 per call. SYSTEM TYPES (walls, floors, roofs...) are renamed here too, with scope 'types'. When the user wants names that break the profile's rules (for example a required field left empty, because their real names do not follow the rule), pass allowNonCompliant=true: those items are then renamed and listed with compliant=false and their issues; what Revit itself rejects (empty name, illegal characters, a name already in use) is never overridden. Do NOT edit the profile to make names pass and do not use allowNonCompliant unless the user asked for it or approved the from -> to list that shows the issues. Workflow: validate first, then call this with dryRun=true and show the user the from -> to list, and only pass dryRun=false after the user approves. VIEWS ON SHEETS: if a rename would change the text shown on a sheet (the view is on a sheet and its 'Title on Sheet' is empty), the call returns decisionRequired=true and writes nothing. You MUST then ask the user whether the sheet should keep the current name (keepCurrentName: the current name is copied into 'Title on Sheet', then the view is renamed with the standard) or follow the new name (followNewName), and call again with sheetTitleMode (all views) and/or sheetTitle per item. Never choose for the user.",
       inputSchema: {
         scope: scope2,
         profile: profile3,
         items: namingItems,
+        allowNonCompliant: external_exports.boolean().default(false).describe("Default false. true: also rename items that only break the profile's rules (they are reported with compliant=false and their issues). Revit's own limits are never overridden."),
         sheetTitleMode: sheetTitleChoice.optional().describe("Views only: the user's answer for every view placed on a sheet (per-item sheetTitle overrides it)"),
         dryRun: external_exports.boolean().default(true).describe("Default true: lists the renames and changes nothing. Pass false ONLY after the user approved the from -> to list.")
       },
@@ -37313,8 +37354,109 @@ function registerNamingTools(server2) {
   );
 }
 
+// src/tools/nomen.ts
+var profile4 = external_exports.string().optional().describe("Nomen profile used to decide which hatch names already comply. Default: the profile Nomen last used, else 'Default'.");
+var limit3 = external_exports.number().int().min(1).max(2e3).optional().describe("Max rows (default 200)");
+var dryRun = external_exports.boolean().default(true).describe("Default true: previews and changes nothing. Pass false ONLY after the user approved the preview.");
+function registerNomenTools(server2) {
+  server2.registerTool(
+    "frata_hatch_find_duplicates",
+    {
+      description: "Nomen / Hatch. Finds filled region types (the 'Hatch' tab) that look the same: same foreground and background fill pattern, pattern colors, line weight and masking. Returns each group with the type that would be KEPT by default (a name that already complies with the Nomen rule, else the most used, else the lowest id), the duplicates, how many regions use each, and a one-line 'look' (pattern and color). The user may prefer another type of the group to stay: frata_hatch_merge accepts the id of any type of the group as the one to keep. Read-only.",
+      inputSchema: { profile: profile4, limit: limit3 },
+      annotations: { readOnlyHint: true }
+    },
+    (args) => run("frata.hatch.findDuplicates", args)
+  );
+  server2.registerTool(
+    "frata_hatch_merge",
+    {
+      description: "Nomen / Hatch: MODIFIES the model (when dryRun=false). Merges duplicate filled region types: every region of a duplicate is moved to the kept type and the duplicate types are deleted, in one undo step. A group is rolled back and reported as failed if a region cannot be moved or if deleting a type would delete anything else. 'keeperIds' are the ids of the types to KEEP, one per group to merge: the 'keeper.id' proposed by frata_hatch_find_duplicates or the id of any of its 'duplicates' when the user wants that one to stay; omit to merge every group with its proposed keeper. dryRun defaults to true: show the user the groups and region counts, and pass dryRun=false only after they approve.",
+      inputSchema: {
+        keeperIds: external_exports.array(external_exports.number().int()).optional().describe("Ids of the hatch types to keep, one per group to merge (the proposed keeper or any duplicate of the group); default all groups"),
+        profile: profile4,
+        dryRun
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true }
+    },
+    (args) => run("frata.hatch.merge", args)
+  );
+  server2.registerTool(
+    "frata_text_find_duplicates",
+    {
+      description: "Nomen / Text types. Finds text note types that look the same: same font, size, bold, italic, underline, width factor, color, opaque or transparent background, border, line weight, tab size and leader arrow. Returns each group with the type that would be KEPT by default (a name that already complies with the Nomen rule for text types, else the most used, else the lowest id), the duplicates, how many text notes use each, and the 'look' (font, size in mm, color, opaque...). The user may prefer another type of the group to stay: frata_text_merge accepts the id of any type of the group as the one to keep. Read-only.",
+      inputSchema: { profile: profile4, limit: limit3 },
+      annotations: { readOnlyHint: true }
+    },
+    (args) => run("frata.text.findDuplicates", args)
+  );
+  server2.registerTool(
+    "frata_text_merge",
+    {
+      description: "Nomen / Text types: MODIFIES the model (when dryRun=false). Merges duplicate text note types: every text note of a duplicate is moved to the kept type, the default text type moves to the kept type if it was a duplicate, and the duplicates are deleted, in one undo step. A group is rolled back and reported as failed if a note cannot be moved or if deleting a type would delete anything else. 'keeperIds' are the ids of the types to KEEP, one per group to merge: the 'keeper.id' proposed by frata_text_find_duplicates or the id of any of its 'duplicates'; omit to merge every group with its proposed keeper. dryRun defaults to true: show the user the groups and note counts, and pass dryRun=false only after they approve.",
+      inputSchema: {
+        keeperIds: external_exports.array(external_exports.number().int()).optional().describe("Ids of the text types to keep, one per group to merge (the proposed keeper or any duplicate of the group); default all groups"),
+        profile: profile4,
+        dryRun
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true }
+    },
+    (args) => run("frata.text.merge", args)
+  );
+  server2.registerTool(
+    "frata_dwg_list",
+    {
+      description: "Nomen / DWG files. Lists every DWG or other CAD import and link placed in the model, one row per placement: id, file, kind (import or link), the view it is specific to, layer count, how many placements the file has, path and link status (links), pinned and workset, and 'onSheet' (true when the DWG is placed on a sheet or in a view that a sheet shows; a DWG that belongs to the model and not to a view counts as true). Pass unusedOnly=true to list only the DWG that are not on any sheet nor in a view placed on a sheet, then give those ids to frata_dwg_delete to remove the unused ones. Read-only.",
+      inputSchema: {
+        kind: external_exports.enum(["import", "link"]).optional().describe("Only imports or only links; default both"),
+        unusedOnly: external_exports.boolean().optional().describe("Only the DWG that are on no sheet and in no view placed on a sheet (the unused ones); default false"),
+        limit: limit3,
+        offset: external_exports.number().int().min(0).optional().describe("Skip this many rows, to page through a large model")
+      },
+      annotations: { readOnlyHint: true }
+    },
+    (args) => run("frata.dwg.list", args)
+  );
+  server2.registerTool(
+    "frata_dwg_delete",
+    {
+      description: "Nomen / DWG files: MODIFIES the model (when dryRun=false). Deletes the placements whose ids come from frata_dwg_list. When every placement of a file is listed, the file's type is deleted instead, so no unused CAD type is left behind. Hatch types that a DWG import created are NOT removed: use frata_hatch_merge for duplicates. Up to 500 ids per call, one undo step. dryRun defaults to true: show the user what would be deleted ('targets') and pass dryRun=false only after they approve.",
+      inputSchema: {
+        ids: external_exports.array(external_exports.number().int()).min(1).describe("Placement ids from frata_dwg_list"),
+        dryRun
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true }
+    },
+    (args) => run("frata.dwg.delete", args)
+  );
+  server2.registerTool(
+    "frata_filters_list_unused",
+    {
+      description: "Nomen / View filters. Lists the view filters (rule-based and selection) that are applied to no view and no view template, with id, name, kind and, for rule-based filters, their categories. Read-only.",
+      inputSchema: {
+        limit: limit3,
+        offset: external_exports.number().int().min(0).optional().describe("Skip this many rows, to page through a large model")
+      },
+      annotations: { readOnlyHint: true }
+    },
+    (args) => run("frata.filters.listUnused", args)
+  );
+  server2.registerTool(
+    "frata_filters_delete_unused",
+    {
+      description: "Nomen / View filters: MODIFIES the model (when dryRun=false). Deletes view filters that no view or view template uses. 'ids' come from frata_filters_list_unused; omit to delete every unused filter. A filter that a view uses meanwhile is never deleted: it is reported in 'notUnusedOrUnknownIds'. Up to 500 per call. dryRun defaults to true: show the user the 'targets' and pass dryRun=false only after they approve.",
+      inputSchema: {
+        ids: external_exports.array(external_exports.number().int()).optional().describe("Filter ids from frata_filters_list_unused; default every unused filter"),
+        dryRun
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true }
+    },
+    (args) => run("frata.filters.deleteUnused", args)
+  );
+}
+
 // src/tools/write.ts
-var dryRun = external_exports.boolean().default(true).describe("Default true: previews the result and changes nothing. Pass false ONLY after showing the preview to the user and getting their go-ahead.");
+var dryRun2 = external_exports.boolean().default(true).describe("Default true: previews the result and changes nothing. Pass false ONLY after showing the preview to the user and getting their go-ahead.");
 function registerWriteTools(server2) {
   server2.registerTool(
     "revit_set_parameters",
@@ -37323,7 +37465,7 @@ function registerWriteTools(server2) {
       inputSchema: {
         ids: external_exports.array(external_exports.number().int()).min(1).describe("Revit element ids"),
         assignments: external_exports.array(external_exports.object({ name: external_exports.string(), value: external_exports.string() })).min(1),
-        dryRun,
+        dryRun: dryRun2,
         limit: external_exports.number().int().min(1).max(2e3).optional().describe("Max result rows (default 200)")
       },
       annotations: { readOnlyHint: false, destructiveHint: true }
@@ -37345,7 +37487,7 @@ function registerWriteTools(server2) {
             assignments: external_exports.array(external_exports.object({ parameterName: external_exports.string(), value: external_exports.string() })).min(1)
           })
         ).min(1),
-        dryRun,
+        dryRun: dryRun2,
         limit: external_exports.number().int().min(1).max(2e3).optional().describe("Max failure rows (default 200)")
       },
       annotations: { readOnlyHint: false, destructiveHint: true }
@@ -37359,6 +37501,7 @@ var server = new McpServer({ name: "frata-tools-mcp", version: "0.2.0" });
 registerGenericTools(server);
 registerNamingTools(server);
 registerNamingConfigTools(server);
+registerNomenTools(server);
 registerWriteTools(server);
 registerFrataTools(server);
 registerCatalogTools(server);

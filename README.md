@@ -71,14 +71,14 @@ The server picks the newest running Revit. Force one with `REVIT_VERSION=2025` (
 | `revit_get_parameters` | no | `ElementDataReader` |
 | `revit_select_elements` | no (selection) | `Selection.SetElementIds` |
 | `revit_isolate_elements` / `revit_reset_isolation` | no (temporary view mode) | `IsolateElementsTemporary` |
-| `revit_naming_get_rules` | no | BimSyntax profile (`%APPDATA%\FrataTools\BimSyntax\profiles`) + its default catalogs |
-| `revit_naming_list_parameters` | no | discovers the parameters the targets really have (type parameters included), measurements first, BimSyntax's usual suggestions flagged; the model must ask the user which to use |
+| `revit_naming_get_rules` | no | Nomen profile (`%APPDATA%\FrataTools\Nomen\profiles`) + its default catalogs |
+| `revit_naming_list_parameters` | no | discovers the parameters the targets really have (type parameters included), measurements first, Nomen's usual suggestions flagged; the model must ask the user which to use |
 | `revit_naming_get_context` | no | values of exactly the parameters the user chose (`include`), as displayed and as numbers in mm/m2/m3/deg |
-| `revit_naming_audit` | no | BimSyntax naming checks applied to current names |
+| `revit_naming_audit` | no | Nomen naming checks applied to current names |
 | `revit_naming_validate` | no | same checks applied to proposed names, plus duplicate/existing-name conflicts |
-| `revit_naming_get_config` | no | full BimSyntax config: fields per scope, separator, pattern, all catalogs |
-| `revit_naming_update_config` | edits the **BimSyntax profile file** (not the model); `dryRun` defaults to true | add/deactivate catalog codes, catalogs, fields, separator, pattern, per-scope rules (e.g. `views`). Validates, backs up to `%APPDATA%\FrataTools\BimSyntax\backups`, local profiles only, `saveAs` for a new profile |
-| `revit_naming_apply` | **yes**, `dryRun` defaults to true | `ElementNameRenameService` / `FamilyRenameService` / `ViewRenameService`; re-validates, renames only Ok items, max 500 per call. Views on sheets: asks (`decisionRequired`) whether to copy the current name into "Title on Sheet" first |
+| `revit_naming_get_config` | no | full Nomen config: fields per scope, separator, pattern, all catalogs |
+| `revit_naming_update_config` | edits the **Nomen profile file** (not the model); `dryRun` defaults to true | add/deactivate catalog codes, catalogs, fields, separator, pattern, per-scope rules (e.g. `views`). Validates, backs up to `%APPDATA%\FrataTools\Nomen\backups`, local profiles only, `saveAs` for a new profile |
+| `revit_naming_apply` | **yes**, `dryRun` defaults to true | `ElementNameRenameService` / `FamilyRenameService` / `ViewRenameService`; also renames the graphic tabs (hatch types, fill patterns, line patterns and styles, text types, arrows, dimension types, materials, view filters, view templates, schedules, sheets, DWG reference names); re-validates (including fields that depend on another field: a code must apply to the discipline in the name and match the element's Revit category), renames only Ok items (or also rule-breaking ones with `allowNonCompliant`), max 500 per call. Views on sheets: asks (`decisionRequired`) whether to copy the current name into "Title on Sheet" first |
 | `revit_set_parameters` | **yes**, `dryRun` defaults to true | `ParameterValueWriter` |
 | `revit_fill_parameters` | **yes**, `dryRun` defaults to true | `ParameterRuleFillService` (same rules as ParameterFiller) |
 | `frata_transfer_parameters` | **yes**, `dryRun` defaults to true | frata-tools-revit / TransferParameters: copy or combine parameters in bulk (core helpers linked from the add-in). `format` display/number/raw; raw = the add-in's internal-units behaviour |
@@ -92,6 +92,14 @@ The server picks the newest running Revit. Force one with `REVIT_VERSION=2025` (
 | `frata_cover_update_config` | edits the **rules file** (`%APPDATA%\FrataTools\RebarCover`); `dryRun` defaults to true | add/change/remove rules; validated, backed up, `saveAs` |
 | `frata_set_rebar_cover` | **yes**, `dryRun` defaults to true | sets the Rebar Cover parameters of host elements from the rule of their own category ("set the cover on all elements"); writes via FrataLibrary `ElementCover`; reports categories without a rule and missing cover types |
 | `frata_write_ids` | **yes**, `dryRun` defaults to true | frata-tools-revit / IDWriter: writes element ids into a text/integer parameter the user picks (auto-sync not exposed) |
+| `frata_hatch_find_duplicates` | no | Nomen / Hatch: groups of filled region types that look the same (patterns, colors, line weight, masking) and the one that would be kept by default |
+| `frata_hatch_merge` | **yes**, `dryRun` defaults to true | Nomen / Hatch: moves every region of a duplicate to the kept type and deletes the duplicates, one undo step; `keeperIds` can name any type of a group as the one to keep |
+| `frata_text_find_duplicates` | no | Nomen / Text types: groups of text note types that look the same (font, size, bold, italic, underline, width, color, opaque or transparent, border, line weight, tab, leader arrow) and the one that would be kept by default |
+| `frata_text_merge` | **yes**, `dryRun` defaults to true | Nomen / Text types: moves every text note of a duplicate to the kept type and deletes the duplicates, one undo step; `keeperIds` can name any type of a group as the one to keep |
+| `frata_dwg_list` | no | Nomen / DWG files: every CAD import and link placement with view, layers, path, status, pinned, workset and whether it is on a sheet; `unusedOnly` lists only those on no sheet nor in a view placed on a sheet |
+| `frata_dwg_delete` | **yes**, `dryRun` defaults to true | Nomen / DWG files: deletes the listed placements (a whole file when all its placements are listed) |
+| `frata_filters_list_unused` | no | Nomen / View filters: the view filters applied to no view and no view template |
+| `frata_filters_delete_unused` | **yes**, `dryRun` defaults to true | Nomen / View filters: deletes the unused view filters (the listed ids, or all of them); one that a view uses is never deleted |
 | `frata_levels_list` | no | project levels with elevations |
 | `frata_map_levels` | **yes**, `dryRun` defaults to true | frata-tools-revit / LevelMapper: auto-detect (add-in's own detection code, linked) or assign a level; keeps position by adjusting the offset; optional level-name text parameter. Level views not covered |
 | `frata_catalog_get` | no | frata-tools-revit / ParameterCatalog: the user's catalogs (parameter -> allowed values) from `%APPDATA%\FrataTools\ParameterCatalog\profiles` |
