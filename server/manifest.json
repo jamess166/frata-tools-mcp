@@ -58,6 +58,22 @@
       "description": "frata footing rebar options"
     },
     {
+      "name": "frata_beam_rebar_options",
+      "description": "frata beam rebar options"
+    },
+    {
+      "name": "frata_create_beam_rebar",
+      "description": "frata create beam rebar"
+    },
+    {
+      "name": "frata_stirrup_options",
+      "description": "frata stirrup options"
+    },
+    {
+      "name": "frata_create_stirrups",
+      "description": "frata create stirrups"
+    },
+    {
       "name": "frata_grids_list",
       "description": "frata grids list"
     },

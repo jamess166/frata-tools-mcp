@@ -21,6 +21,8 @@
         <Compile Include="$(McpModule)\Cover\CoverMap.cs" />
         <Compile Include="$(McpModule)\Footing\FootingAxes.cs" />
         <Compile Include="$(McpModule)\Footing\BarSize.cs" />
+        <Compile Include="$(McpModule)\Stirrups\StirrupRules.cs" />
+        <Compile Include="$(McpModule)\Beams\BeamRules.cs" />
         <Compile Include="$(McpModule)\Catalog\CatalogMatcher.cs" />
         <Compile Include="$(McpModule)\Catalog\CatalogEditor.cs" />
         <!-- The catalog data classes, straight from the ParameterCatalog add-in -->

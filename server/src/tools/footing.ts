@@ -17,10 +17,12 @@ const direction = z.object({
 
 const mesh = z
   .object({
-    runsAlongX: direction.describe("Bars that RUN along plan X (drawn as horizontal lines), distributed along Y"),
-    runsAlongY: direction.describe("Bars that RUN along plan Y (drawn as vertical lines), distributed along X"),
+    runsAlongX: direction.optional().describe("Grid: bars that RUN along plan X (drawn as horizontal lines), distributed along Y"),
+    runsAlongY: direction.optional().describe("Grid: bars that RUN along plan Y (drawn as vertical lines), distributed along X"),
+    arcs: direction.optional().describe("Radial (arched footings): bars bent as arcs concentric with the curved sides"),
+    radial: direction.optional().describe("Radial (arched footings): straight bars along the radius"),
   })
-  .describe("Both directions of one mesh layer");
+  .describe("One mesh layer: runsAlongX + runsAlongY for grid footings, arcs + radial for radial ones; give both pairs for a mixed selection");
 
 /**
  * Footing reinforcement from a drawing. The model reads the plan (bar sizes and spacings, bottom/top, directions) into this spec;
@@ -59,6 +61,7 @@ export function registerFootingTools(server: McpServer) {
         "or pickedOnly (bars use the target cover, footing untouched). BAR TYPES are matched for you: pass the size as the drawing writes it and the tool finds the project type by diameter " +
         "(the 'barTypes' result shows what each was matched to and how); only if none or several share that diameter does it return decisionRequired with the candidates. Hook types are matched by name. " +
         "Footings that already hold rebar are skipped unless existingRebar='add'. Angled footings (not parallel to the plan axes) are skipped unless frame='footing'. " +
+        "LAYOUT: auto (default) builds arched footings radial (needs arcs + radial and radialOuterLayer) and the rest as a grid; edge and guide bars are added automatically. " +
         "dryRun defaults to true and reports per footing the number of rebar sets and bars it would create; show it and pass dryRun=false only after the user approves. One undo step.",
       inputSchema: {
         match: z.string().optional().describe("Footing code, e.g. \"Z-2\" (compared with Mark, Type Mark, type name, family name)"),
@@ -67,6 +70,11 @@ export function registerFootingTools(server: McpServer) {
         bottom: mesh,
         top: mesh.optional().describe("Only if the drawing shows top reinforcement ((SUP.))"),
         outerLayer: z.enum(["runsAlongX", "runsAlongY"]).optional().describe("Direction in the outer layer. ASK the user; the drawing does not say."),
+        layout: z.enum(["auto", "grid", "radial"]).optional().describe("default auto"),
+        radialOuterLayer: z.enum(["arcs", "radial"]).optional().describe("Outer layer of radial footings. ASK the user."),
+        topOuterLayer: z.enum(["runsAlongX", "runsAlongY", "arcs", "radial"]).optional().describe("Outer layer of the top mesh; default the same as the bottom"),
+        creationMode: z.enum(["standard", "freeForm"]).optional().describe("standard (default): shape-driven bars; freeForm: one rebar per direction"),
+        sideCoverType: z.string().optional().describe("Rebar cover type for the side faces"),
         frame: z.enum(["plan", "footing"]).optional().describe("plan (default): X/Y are plan directions. footing: X/Y are each footing's own axes (needed for angled footings)."),
         coverType: z.string().optional().describe("Target rebar cover type for all faces; otherwise the saved cover rule for footings is used"),
         coverPolicy: z.enum(["updateToMatch", "keepElement", "pickedOnly"]).optional().describe("The user's answer to the cover question"),

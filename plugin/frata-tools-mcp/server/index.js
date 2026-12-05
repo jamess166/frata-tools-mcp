@@ -3159,11 +3159,11 @@ var require_utils = __commonJS({
     var isIPvFuture = RegExp.prototype.test.bind(/^[vV][\dA-Fa-f]+\.[A-Za-z\d\-._~!$&'()*+,;=:]+$/);
     var isZoneCharacter = RegExp.prototype.test.bind(/^[A-Za-z\d\-._~]$/);
     var nonSimpleDomain = RegExp.prototype.test.bind(/[^!"$&'()*+,\-.;=_`a-z{}~]/u);
-    function isZoneIdentifier(zone) {
-      if (zone.length === 0) return false;
-      for (let i = 0; i < zone.length; i++) {
-        if (isZoneCharacter(zone[i])) continue;
-        if (zone[i] === "%" && i + 2 < zone.length && isHexPair(zone.slice(i + 1, i + 3))) {
+    function isZoneIdentifier(zone2) {
+      if (zone2.length === 0) return false;
+      for (let i = 0; i < zone2.length; i++) {
+        if (isZoneCharacter(zone2[i])) continue;
+        if (zone2[i] === "%" && i + 2 < zone2.length && isHexPair(zone2.slice(i + 1, i + 3))) {
           i += 2;
           continue;
         }
@@ -36845,9 +36845,11 @@ var direction = external_exports.object({
   hookType: external_exports.string().optional().describe("Rebar hook type name; omit for straight bar ends")
 });
 var mesh = external_exports.object({
-  runsAlongX: direction.describe("Bars that RUN along plan X (drawn as horizontal lines), distributed along Y"),
-  runsAlongY: direction.describe("Bars that RUN along plan Y (drawn as vertical lines), distributed along X")
-}).describe("Both directions of one mesh layer");
+  runsAlongX: direction.optional().describe("Grid: bars that RUN along plan X (drawn as horizontal lines), distributed along Y"),
+  runsAlongY: direction.optional().describe("Grid: bars that RUN along plan Y (drawn as vertical lines), distributed along X"),
+  arcs: direction.optional().describe("Radial (arched footings): bars bent as arcs concentric with the curved sides"),
+  radial: direction.optional().describe("Radial (arched footings): straight bars along the radius")
+}).describe("One mesh layer: runsAlongX + runsAlongY for grid footings, arcs + radial for radial ones; give both pairs for a mixed selection");
 function registerFootingTools(server2) {
   server2.registerTool(
     "frata_footing_rebar_options",
@@ -36865,7 +36867,7 @@ function registerFootingTools(server2) {
   server2.registerTool(
     "frata_create_footing_rebar",
     {
-      description: `Footing rebar, step 2: MODIFIES the model (when dryRun=false). Creates the bottom (and optionally top) rebar mesh of isolated footings using the FootingRebar add-in's own engine. READ THE DRAWING into the spec: for each mesh give both directions, bars RUNNING along plan X and bars RUNNING along plan Y, each with bar type and spacing in mm. Example: a plan showing a vertical bar labelled \xD81"@.175(INF.) and a horizontal bar labelled \xD81"@.15(INF.) means bottom.runsAlongY = {\xD81", 175} and bottom.runsAlongX = {\xD81", 150}; '(INF.)' / inferior = bottom, '(SUP.)' = top. The label text sits along its bar. STATE your reading of the drawing to the user and have them confirm it. Things the drawing does NOT say, which you must ASK and never assume: outerLayer (which direction is the outer layer, closest to the face: lower for the bottom mesh), and the footings to use. Select footings with match (Mark / Type Mark / type name / family name) or ids; use frata_footing_rebar_options first. COVER: the tool compares each footing's cover with the target cover (coverType, else the cover rule saved for footings) and, if they differ or none is set, returns decisionRequired without writing anything. Ask the user, then call again with coverPolicy: updateToMatch (set the footing's cover to the target, then build), keepElement (keep the footing's cover) or pickedOnly (bars use the target cover, footing untouched). BAR TYPES are matched for you: pass the size as the drawing writes it and the tool finds the project type by diameter (the 'barTypes' result shows what each was matched to and how); only if none or several share that diameter does it return decisionRequired with the candidates. Hook types are matched by name. Footings that already hold rebar are skipped unless existingRebar='add'. Angled footings (not parallel to the plan axes) are skipped unless frame='footing'. dryRun defaults to true and reports per footing the number of rebar sets and bars it would create; show it and pass dryRun=false only after the user approves. One undo step.`,
+      description: `Footing rebar, step 2: MODIFIES the model (when dryRun=false). Creates the bottom (and optionally top) rebar mesh of isolated footings using the FootingRebar add-in's own engine. READ THE DRAWING into the spec: for each mesh give both directions, bars RUNNING along plan X and bars RUNNING along plan Y, each with bar type and spacing in mm. Example: a plan showing a vertical bar labelled \xD81"@.175(INF.) and a horizontal bar labelled \xD81"@.15(INF.) means bottom.runsAlongY = {\xD81", 175} and bottom.runsAlongX = {\xD81", 150}; '(INF.)' / inferior = bottom, '(SUP.)' = top. The label text sits along its bar. STATE your reading of the drawing to the user and have them confirm it. Things the drawing does NOT say, which you must ASK and never assume: outerLayer (which direction is the outer layer, closest to the face: lower for the bottom mesh), and the footings to use. Select footings with match (Mark / Type Mark / type name / family name) or ids; use frata_footing_rebar_options first. COVER: the tool compares each footing's cover with the target cover (coverType, else the cover rule saved for footings) and, if they differ or none is set, returns decisionRequired without writing anything. Ask the user, then call again with coverPolicy: updateToMatch (set the footing's cover to the target, then build), keepElement (keep the footing's cover) or pickedOnly (bars use the target cover, footing untouched). BAR TYPES are matched for you: pass the size as the drawing writes it and the tool finds the project type by diameter (the 'barTypes' result shows what each was matched to and how); only if none or several share that diameter does it return decisionRequired with the candidates. Hook types are matched by name. Footings that already hold rebar are skipped unless existingRebar='add'. Angled footings (not parallel to the plan axes) are skipped unless frame='footing'. LAYOUT: auto (default) builds arched footings radial (needs arcs + radial and radialOuterLayer) and the rest as a grid; edge and guide bars are added automatically. dryRun defaults to true and reports per footing the number of rebar sets and bars it would create; show it and pass dryRun=false only after the user approves. One undo step.`,
       inputSchema: {
         match: external_exports.string().optional().describe('Footing code, e.g. "Z-2" (compared with Mark, Type Mark, type name, family name)'),
         matchBy: external_exports.array(external_exports.enum(["mark", "typeMark", "typeName", "familyName"])).optional(),
@@ -36873,6 +36875,11 @@ function registerFootingTools(server2) {
         bottom: mesh,
         top: mesh.optional().describe("Only if the drawing shows top reinforcement ((SUP.))"),
         outerLayer: external_exports.enum(["runsAlongX", "runsAlongY"]).optional().describe("Direction in the outer layer. ASK the user; the drawing does not say."),
+        layout: external_exports.enum(["auto", "grid", "radial"]).optional().describe("default auto"),
+        radialOuterLayer: external_exports.enum(["arcs", "radial"]).optional().describe("Outer layer of radial footings. ASK the user."),
+        topOuterLayer: external_exports.enum(["runsAlongX", "runsAlongY", "arcs", "radial"]).optional().describe("Outer layer of the top mesh; default the same as the bottom"),
+        creationMode: external_exports.enum(["standard", "freeForm"]).optional().describe("standard (default): shape-driven bars; freeForm: one rebar per direction"),
+        sideCoverType: external_exports.string().optional().describe("Rebar cover type for the side faces"),
         frame: external_exports.enum(["plan", "footing"]).optional().describe("plan (default): X/Y are plan directions. footing: X/Y are each footing's own axes (needed for angled footings)."),
         coverType: external_exports.string().optional().describe("Target rebar cover type for all faces; otherwise the saved cover rule for footings is used"),
         coverPolicy: external_exports.enum(["updateToMatch", "keepElement", "pickedOnly"]).optional().describe("The user's answer to the cover question"),
@@ -37455,6 +37462,137 @@ function registerNomenTools(server2) {
   );
 }
 
+// src/tools/stirrups.ts
+var zone = external_exports.object({
+  count: external_exports.number().int().min(1).describe("Number of STIRRUPS in the zone"),
+  spacingMm: external_exports.number().positive()
+});
+var selector = {
+  ids: external_exports.array(external_exports.number().int()).optional().describe("Beam/column ids; without ids or match the Revit selection is used"),
+  match: external_exports.string().optional().describe("Mark, Type Mark, type name or family name"),
+  matchBy: external_exports.array(external_exports.enum(["mark", "typeMark", "typeName", "familyName"])).optional()
+};
+var parameter = external_exports.object({ name: external_exports.string().describe("Text parameter on the rebar"), value: external_exports.string().optional() });
+function registerStirrupTools(server2) {
+  server2.registerTool(
+    "frata_stirrup_options",
+    {
+      description: "Stirrups, step 1: for the given beams/columns (ids, match or the selection) lists the single stirrups already modeled in each one (templates that can be distributed), how many distributed stirrup sets it already has, and the project's bar, hook and cover types. Read-only.",
+      inputSchema: selector,
+      annotations: { readOnlyHint: true }
+    },
+    (args) => run("frata.stirrup.options", args)
+  );
+  server2.registerTool(
+    "frata_create_stirrups",
+    {
+      description: "Stirrups, step 2: MODIFIES the model (when dryRun=false). Distributes stirrups along beams and columns with the AutoStirrups engine. SOURCE: auto (default) distributes ALL the single stirrups already modeled in each element (one or several shapes) and replaces those originals; elements without them get new stirrups from barType. sourceElementId copies the modeled stirrups of one element onto others and keeps the originals. SPACING: uniform (uniformSpacingMm); endCenter (endZones at both ends + centerSpacingMm); custom (zones from start to end). count is the number of STIRRUPS: '1@50, 8@100, rest@200' = startOffsetMm 50, endZones [{count: 9, spacingMm: 100}], centerSpacingMm 200. If the end zones do not fit, uniform spacing is used and endZonesDidNotFit is true: tell the user. State your reading to the user. Cover is checked for new stirrups and may return decisionRequired. Elements already holding stirrup sets are skipped unless existingRebar='add'. Face limits are not supported, only numeric offsets. dryRun defaults to true; pass false only after the user approves. One undo step.",
+      inputSchema: {
+        ...selector,
+        mode: external_exports.enum(["uniform", "endCenter", "custom"]),
+        uniformSpacingMm: external_exports.number().positive().optional(),
+        centerSpacingMm: external_exports.number().positive().optional(),
+        endZones: external_exports.array(zone).optional(),
+        zones: external_exports.array(zone).optional(),
+        startOffsetMm: external_exports.number().min(0).optional().describe("default 50"),
+        endOffsetMm: external_exports.number().min(0).optional().describe("default 50"),
+        stirrupSource: external_exports.enum(["auto", "model", "new"]).optional(),
+        sourceElementId: external_exports.number().int().optional().describe("Copy the modeled stirrups of this element"),
+        deleteTemplates: external_exports.boolean().optional().describe("default true: replace the element's own single stirrups"),
+        barType: external_exports.string().optional().describe("For new stirrups: size as written on the drawing"),
+        diameterMm: external_exports.number().positive().optional(),
+        startHookType: external_exports.string().optional(),
+        endHookType: external_exports.string().optional(),
+        coverType: external_exports.string().optional(),
+        coverPolicy: external_exports.enum(["updateToMatch", "keepElement", "pickedOnly"]).optional(),
+        existingRebar: external_exports.enum(["skip", "add"]).optional(),
+        output: external_exports.enum(["single", "multiple"]).optional().describe("default single"),
+        distributionParameter: external_exports.object({ name: external_exports.string() }).optional().describe("Write the distribution text to this parameter"),
+        layerParameter: parameter.optional().describe("Write a layer tag (default EST)"),
+        dryRun: external_exports.boolean().default(true)
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true }
+    },
+    (args) => run("frata.stirrup.create", args)
+  );
+}
+
+// src/tools/beams.ts
+var selector2 = {
+  ids: external_exports.array(external_exports.number().int()).optional().describe("Ids of the beams of ONE straight run; without ids the Revit selection is used"),
+  beamKind: external_exports.enum(["roof", "foundation"]).optional().describe("default roof"),
+  includeBeamSupports: external_exports.boolean().optional().describe("Crossing beams split spans; default true"),
+  includeWallSupports: external_exports.boolean().optional().describe("default false"),
+  flipDrawing: external_exports.boolean().optional().describe("The drawing shows the run from the other side")
+};
+var bar = {
+  barType: external_exports.string().optional().describe('Size as written on the drawing, e.g. 3/4"'),
+  diameterMm: external_exports.number().positive().optional()
+};
+var row = external_exports.object({ ...bar, count: external_exports.number().int().min(1) });
+var distribution = {
+  mode: external_exports.enum(["uniform", "endCenter"]).default("uniform"),
+  uniformSpacingMm: external_exports.number().positive().optional(),
+  centerSpacingMm: external_exports.number().positive().optional(),
+  endZones: external_exports.array(external_exports.object({ count: external_exports.number().int().min(1), spacingMm: external_exports.number().positive() })).optional().describe("count is the number of STIRRUPS: '1@50, 12@100, rest@200' = firstOffsetMm 50, [{count: 13, spacingMm: 100}], centerSpacingMm 200")
+};
+var hook = external_exports.string().optional().describe("Hook type name, or 'none'. Never assume it: ask when the drawing does not show it");
+function registerBeamTools(server2) {
+  server2.registerTool(
+    "frata_beam_rebar_options",
+    {
+      description: "Beam rebar, step 1: for the beams of one run (modeled one per span or not) lists joints (columns/crossing beams) and spans with their lengths and sections, in drawing order left to right, plus bar, hook and cover types and the rebar already there. Compare these lengths with the drawing and tell the user any mismatch. Read-only.",
+      inputSchema: selector2,
+      annotations: { readOnlyHint: true }
+    },
+    (args) => run("frata.beam.options", args)
+  );
+  server2.registerTool(
+    "frata_create_beam_rebar",
+    {
+      description: "Beam rebar, step 2: MODIFIES the model (when dryRun=false). Reinforces a run of beams from your reading of a drawing (image or PDF the user sent). Before calling, show the user your reading as a table and mark every value you could not read clearly; never guess. Splices, the four main bar ends and the stirrup hook must come from the drawing or the user: omit them to get a decisionRequired. Extra bars: leftMm/rightMm are measured from the column faces. A joint entry extends from that column into the spans on each side; a span entry (bottom only) is the distance from each column face to the bar end. Check the planned lengths in the preview against the drawing. Stirrups inside columns go in stirrups.joints. Inner stirrups and crossties are not supported yet: say so. dryRun defaults to true; pass false only after the user approves. One undo step.",
+      inputSchema: {
+        ...selector2,
+        coverType: external_exports.string().optional(),
+        mainBars: external_exports.object({
+          top: external_exports.array(row).max(3).optional().describe("Continuous top rows, outermost first"),
+          bottom: external_exports.array(row).max(3).optional(),
+          skin: row.optional().describe("Side face bars; count is per SIDE (2 bars drawn at mid height = 1)")
+        }),
+        extraBars: external_exports.array(
+          external_exports.object({
+            ...bar,
+            count: external_exports.number().int().min(1),
+            face: external_exports.enum(["top", "bottom"]),
+            joint: external_exports.number().int().min(0).optional(),
+            span: external_exports.number().int().min(0).optional(),
+            leftMm: external_exports.number().min(0).optional(),
+            rightMm: external_exports.number().min(0).optional()
+          })
+        ).optional(),
+        stirrups: external_exports.object({
+          ...bar,
+          firstOffsetMm: external_exports.number().min(0).optional().describe("default 50"),
+          default: external_exports.object(distribution).optional(),
+          spans: external_exports.array(external_exports.object({ span: external_exports.number().int().min(0), ...distribution })).optional(),
+          joints: external_exports.array(external_exports.object({ joint: external_exports.number().int().min(0), spacingMm: external_exports.number().positive() })).optional()
+        }),
+        leftTopHook: hook,
+        rightTopHook: hook,
+        leftBottomHook: hook,
+        rightBottomHook: hook,
+        stirrupHook: hook,
+        splices: external_exports.object({ enabled: external_exports.boolean(), maxBarLengthM: external_exports.number().positive().optional(), concreteStrength: external_exports.number().int().positive().optional() }).optional(),
+        lapStirrupSpacingMm: external_exports.number().min(0).optional().describe("Tighter stirrups over laps; default off"),
+        existingRebar: external_exports.enum(["add"]).optional(),
+        dryRun: external_exports.boolean().default(true)
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true }
+    },
+    (args) => run("frata.beam.create", args)
+  );
+}
+
 // src/tools/write.ts
 var dryRun2 = external_exports.boolean().default(true).describe("Default true: previews the result and changes nothing. Pass false ONLY after showing the preview to the user and getting their go-ahead.");
 function registerWriteTools(server2) {
@@ -37507,5 +37645,7 @@ registerFrataTools(server);
 registerCatalogTools(server);
 registerCoverTools(server);
 registerFootingTools(server);
+registerStirrupTools(server);
+registerBeamTools(server);
 await server.connect(new StdioServerTransport());
 console.error("frata-tools-mcp server running on stdio");
