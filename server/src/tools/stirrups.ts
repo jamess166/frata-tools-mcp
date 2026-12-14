@@ -20,6 +20,7 @@ export function registerStirrupTools(server: McpServer) {
   server.registerTool(
     "frata_stirrup_options",
     {
+      title: "Stirrup options",
       description:
         "Stirrups, step 1: for the given beams/columns (ids, match or the selection) lists the single stirrups already modeled in each one (templates that can be distributed), " +
         "how many distributed stirrup sets it already has, and the project's bar, hook and cover types. Read-only.",
@@ -32,6 +33,7 @@ export function registerStirrupTools(server: McpServer) {
   server.registerTool(
     "frata_create_stirrups",
     {
+      title: "Create stirrups",
       description:
         "Stirrups, step 2: MODIFIES the model (when dryRun=false). Distributes stirrups along beams and columns with the AutoStirrups engine. " +
         "SOURCE: auto (default) distributes ALL the single stirrups already modeled in each element (one or several shapes) and replaces those originals; elements without them get new stirrups from barType. " +

@@ -90,6 +90,21 @@ The server picks the newest running Revit. Force one with `REVIT_VERSION=2025` (
 | `frata_create_footing_rebar` | **yes**, `dryRun` defaults to true | FootingRebar: bottom/top mesh from a spec read off a drawing (bar type + spacing per plan direction); the add-in's engine is linked. Checks cover first and asks (updateToMatch / keepElement / pickedOnly); asks for the outer layer; skips footings that already have rebar and angled footings. Layout auto/grid/radial, Free Form, side cover, top mesh outer layer |
 | `frata_beam_rebar_options` | no | frata-tools-revit / BeamRebar: joints and spans of a beam run in drawing order, bar/hook/cover types |
 | `frata_create_beam_rebar` | **yes**, `dryRun` defaults to true | BeamRebar: reinforces a run from the reading of a drawing; continuous and extra bars, skin bars, stirrups per span and inside columns, optional splices |
+| `frata_export_options` | no | frata-tools-revit / Exportify: saved export profiles, the model's output folder, naming tokens, sheets and exportable views |
+| `frata_export` | **writes files**, `dryRun` defaults to true | Exportify: exports sheets/views to PDF, DWG, NWC (3D) and IFC (3D) with a profile; per-format folders and naming templates; the model is not changed. Embedding images into DWG through AutoCAD stays in the add-in window |
+| `frata_find_addin` | no | Which Frata add-in fits a task: SearchView's engine over the live ribbon and its 8-language intent phrases, with the MCP tools that do the same job |
+| `frata_open_addin` | opens a window | Starts a Frata add-in in Revit |
+| `frata_groups_list` | no | frata-tools-revit / ObjectGroups: elements of the active view grouped by category, view filter, parameter value or rebar host |
+| `frata_groups_apply` | view only | ObjectGroups: select, isolate, hide, color or clear color of whole groups; reset temporary hide/isolate |
+| `frata_paramlab_list` | no | frata-tools-revit / ParamLab: bound project/shared parameters with type, group, instance/type and categories |
+| `frata_paramlab_options` | no | ParamLab: parameter groups, data types and bindable categories |
+| `frata_paramlab_apply` | **yes**, `dryRun` defaults to true | ParamLab: change group, instance/type and categories of bindings; create parameters; reports values that would be lost |
+| `frata_paramlab_delete` | **yes**, `dryRun` defaults to true | ParamLab: delete parameters with their values, filter rules and schedule fields |
+| `frata_filler_profiles` | no | frata-tools-revit / ParameterFiller: saved rule profiles, rule categories and operators |
+| `frata_filler_run` | **yes**, `dryRun` defaults to true | ParameterFiller: fill parameters by rules (profile or inline); blocks on incomplete or overlapping rules |
+| `frata_filler_audit` | no | ParameterFiller: elements whose values differ from the rules |
+| `frata_wall_rebar_options` | no | frata-tools-revit / WallRebar: wall run by storey, supports, existing rebar, bar/hook/cover types |
+| `frata_create_wall_rebar` | **yes**, `dryRun` defaults to true | WallRebar: vertical and horizontal bars on both faces from a detail; anchorages into supports, optional splices |
 | `frata_stirrup_options` | no | frata-tools-revit / AutoStirrups: single stirrups modeled in beams/columns, stirrup sets, bar/hook/cover types |
 | `frata_create_stirrups` | **yes**, `dryRun` defaults to true | AutoStirrups: distributes the modeled stirrups (one or several shapes) or new ones; uniform, ends/center or custom spacing with numeric offsets |
 | `frata_cover_get_config` | no | Rebar cover by category: rules (category -> cover type per face), project cover types, host element counts |
@@ -132,7 +147,16 @@ The server picks the newest running Revit. Force one with `REVIT_VERSION=2025` (
 2. Add `Modules/Mcp/Handlers/<Name>Handler.cs` and register it in `CommandRouter` (wrap in `#if REVITxxxx` if version-limited).
 3. Add `server.registerTool(...)` in `server/src/tools/frata.ts`.
 
+## Privacy Policy
+- The MCP server runs on your computer and talks only to the Frata Tools bridge inside Revit, over `127.0.0.1` (localhost). It opens no internet connection.
+- Nothing is collected, stored or sent to Frata Ingenieros or to any third party by the server or the bridge: no model data, element names, file paths, usage statistics or personal data.
+- What a tool returns (element ids, parameter values, names) goes only to the AI client you are using (for example Claude), under that client's own privacy policy.
+- Tools that change the model or write files default to a dry run and change nothing until you approve.
+- Files the tools write (exports) go only to folders you choose. Diagnostic logs of Frata Tools stay in `%AppData%\FrataTools\Logs` on your computer and are never uploaded.
+- Contact: info@frataingenieros.com
+
 ## License
 - The MCP server, the Claude Code plugin, the Claude Desktop bundle, the scripts and the docs are **MIT** licensed ([LICENSE](LICENSE)).
+- Tools that run the engine of a Frata Tools Premium add-in (AutoStirrups, Beam Rebar, Wall Rebar, ParamLab, Parameter Filler, Grid Assigner, Map Level, Nomen) check the premium license inside the Revit bridge, the same way the add-in does; the free tools and the generic `revit_*` tools need no subscription.
 - The Revit bridge (`Modules/Mcp` in Frata Tools) and the Frata libraries are **not** open source. They are free to download but require an active Frata Tools subscription to use ([FRATA-LICENSE.txt](FRATA-LICENSE.txt)).
 - Third-party components: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -32,6 +32,7 @@ export function registerFootingTools(server: McpServer) {
   server.registerTool(
     "frata_footing_rebar_options",
     {
+      title: "Footing rebar options",
       description:
         "Footing rebar, step 1: finds the footings that match a code and lists what exists in the project. 'match' is compared (case-insensitive, exact) with each footing's Mark, Type Mark, " +
         "type name and family name, and the result says which field matched ('matchedBy') so you can tell the user; limit it with matchBy. Also returns each footing's size in its own axes, rotation, " +
@@ -49,6 +50,7 @@ export function registerFootingTools(server: McpServer) {
   server.registerTool(
     "frata_create_footing_rebar",
     {
+      title: "Create footing rebar",
       description:
         "Footing rebar, step 2: MODIFIES the model (when dryRun=false). Creates the bottom (and optionally top) rebar mesh of isolated footings using the FootingRebar add-in's own engine. " +
         "READ THE DRAWING into the spec: for each mesh give both directions, bars RUNNING along plan X and bars RUNNING along plan Y, each with bar type and spacing in mm. " +

@@ -36737,6 +36737,7 @@ function registerCatalogTools(server2) {
   server2.registerTool(
     "frata_catalog_get",
     {
+      title: "Catalog get",
       description: "Frata ParameterCatalog: reads the user's catalogs. Each entry is a parameter with the ONLY values it may hold, and whether that parameter exists in the open project. Start here before validating or editing. Read-only.",
       inputSchema: { profile },
       annotations: { readOnlyHint: true }
@@ -36746,6 +36747,7 @@ function registerCatalogTools(server2) {
   server2.registerTool(
     "frata_catalog_validate",
     {
+      title: "Catalog validate",
       description: "Frata ParameterCatalog: finds elements whose parameter value is NOT one of the catalog's allowed values. Groups them by wrong value with the element ids, a suggested correction when one is clearly close (same text ignoring case/spaces/accents, or a small typo; never a guess between equally close options), and separate counts of empty values. By default checks every category the parameter is bound to; narrow with 'categories' or 'ids'. To fix: show the user the wrong values and suggestions, get their OK, then use revit_set_parameters (dryRun first) with the reported ids. Read-only.",
       inputSchema: {
         profile,
@@ -36762,6 +36764,7 @@ function registerCatalogTools(server2) {
   server2.registerTool(
     "frata_catalog_update",
     {
+      title: "Catalog update",
       description: "EDITS the user's ParameterCatalog profile file (not the Revit model): add a parameter to the catalog, add/remove/replace its allowed values. Applied to a copy and validated (empty values, values differing only by case/spacing, parameter missing from the project); nothing is saved on an error. dryRun defaults to true: show the user the 'changes' and 'warnings' and get their OK before passing dryRun=false. A real save backs up the previous file first. Only local profiles are edited; use saveAs to create a new profile instead. Removing an allowed value makes elements that still hold it non-conforming.",
       inputSchema: {
         profile,
@@ -36796,6 +36799,7 @@ function registerCoverTools(server2) {
   server2.registerTool(
     "frata_cover_get_config",
     {
+      title: "Cover get config",
       description: "Rebar cover rules, step 1: reads the user's rules (which rebar cover type each host category gets, per face), the rebar cover types that exist in the project (name + distance), and how many elements of each host category the model has. Use it to propose rules when none exist. Read-only.",
       inputSchema: { profile: profile2 },
       annotations: { readOnlyHint: true }
@@ -36805,6 +36809,7 @@ function registerCoverTools(server2) {
   server2.registerTool(
     "frata_cover_update_config",
     {
+      title: "Cover update config",
       description: `Rebar cover rules, step 2: EDITS the user's rules file (not the Revit model): which cover type each host category gets. Example: columns -> "CC-40" on all faces; floors -> "CC-25" on all faces but "CC-40" on the bottom; walls -> exterior "CC-40", interior "CC-25". The cover types and distances come from the USER; propose from frata_cover_get_config and ask, never invent a cover. Applied to a copy and validated; dryRun defaults to true: show the user the changes and warnings first, and pass dryRun=false only after they approve. A real save backs up the previous file. Use saveAs to keep the current profile untouched.`,
       inputSchema: {
         profile: profile2,
@@ -36819,6 +36824,7 @@ function registerCoverTools(server2) {
   server2.registerTool(
     "frata_set_rebar_cover",
     {
+      title: "Set rebar cover",
       description: `Rebar cover rules, step 3: MODIFIES the model (when dryRun=false). Sets the Rebar Cover parameters of host elements from the rule of THEIR OWN category, so "set the cover on all elements" works without per-category instructions. By default it covers every element of every category that has a rule; narrow it with 'categories' or 'ids'. If there are no rules yet it changes nothing and says so: ask the user and save rules first. The result lists categoriesWithoutRule (hosts that exist in the model but have no rule) and missingCoverTypes: tell the user about both and ask. createMissing=true creates missing cover types (only those whose rule has distanceMm) - only when the user agrees. onlyEmpty=true keeps covers that are already set. dryRun defaults to true and previews each from -> to; show the user perCategory and pass dryRun=false only after they approve. One undo step.`,
       inputSchema: {
         profile: profile2,
@@ -36854,6 +36860,7 @@ function registerFootingTools(server2) {
   server2.registerTool(
     "frata_footing_rebar_options",
     {
+      title: "Footing rebar options",
       description: "Footing rebar, step 1: finds the footings that match a code and lists what exists in the project. 'match' is compared (case-insensitive, exact) with each footing's Mark, Type Mark, type name and family name, and the result says which field matched ('matchedBy') so you can tell the user; limit it with matchBy. Also returns each footing's size in its own axes, rotation, existing rebar count and level, the project's rebar bar types (with diameters in mm), hook types, cover types, and the cover rule saved for footings. Read-only.",
       inputSchema: {
         match: external_exports.string().optional().describe('Footing code, e.g. "Z-2"'),
@@ -36867,6 +36874,7 @@ function registerFootingTools(server2) {
   server2.registerTool(
     "frata_create_footing_rebar",
     {
+      title: "Create footing rebar",
       description: `Footing rebar, step 2: MODIFIES the model (when dryRun=false). Creates the bottom (and optionally top) rebar mesh of isolated footings using the FootingRebar add-in's own engine. READ THE DRAWING into the spec: for each mesh give both directions, bars RUNNING along plan X and bars RUNNING along plan Y, each with bar type and spacing in mm. Example: a plan showing a vertical bar labelled \xD81"@.175(INF.) and a horizontal bar labelled \xD81"@.15(INF.) means bottom.runsAlongY = {\xD81", 175} and bottom.runsAlongX = {\xD81", 150}; '(INF.)' / inferior = bottom, '(SUP.)' = top. The label text sits along its bar. STATE your reading of the drawing to the user and have them confirm it. Things the drawing does NOT say, which you must ASK and never assume: outerLayer (which direction is the outer layer, closest to the face: lower for the bottom mesh), and the footings to use. Select footings with match (Mark / Type Mark / type name / family name) or ids; use frata_footing_rebar_options first. COVER: the tool compares each footing's cover with the target cover (coverType, else the cover rule saved for footings) and, if they differ or none is set, returns decisionRequired without writing anything. Ask the user, then call again with coverPolicy: updateToMatch (set the footing's cover to the target, then build), keepElement (keep the footing's cover) or pickedOnly (bars use the target cover, footing untouched). BAR TYPES are matched for you: pass the size as the drawing writes it and the tool finds the project type by diameter (the 'barTypes' result shows what each was matched to and how); only if none or several share that diameter does it return decisionRequired with the candidates. Hook types are matched by name. Footings that already hold rebar are skipped unless existingRebar='add'. Angled footings (not parallel to the plan axes) are skipped unless frame='footing'. LAYOUT: auto (default) builds arched footings radial (needs arcs + radial and radialOuterLayer) and the rest as a grid; edge and guide bars are added automatically. dryRun defaults to true and reports per footing the number of rebar sets and bars it would create; show it and pass dryRun=false only after the user approves. One undo step.`,
       inputSchema: {
         match: external_exports.string().optional().describe('Footing code, e.g. "Z-2" (compared with Mark, Type Mark, type name, family name)'),
@@ -36914,6 +36922,7 @@ function registerFrataTools(server2) {
   server2.registerTool(
     "frata_transfer_parameters",
     {
+      title: "Transfer parameters",
       description: `Frata TransferParameters: MODIFIES the model (when dryRun=false). For many elements at once, copies a parameter into another, or combines several parameters (with prefixes/suffixes) into one text. Targets: 'ids', or 'categories' (all instances, or types with elementKind='types'), or the current Revit selection. The user must say WHICH parameters to read and write; if unsure, discover them first with revit_list_parameters / revit_naming_list_parameters and ask. format: 'display' (default) writes values as Revit shows them ("900 mm"), 'number' writes plain numbers in mm/m2/m3/deg, 'raw' is the add-in's behaviour (Revit internal units, e.g. feet). dryRun defaults to true and previews every value without changing anything; show the user the rows and skippedBecause, and pass dryRun=false only after they approve. One undo step. A type parameter is written once per type.`,
       inputSchema: {
         mappings: external_exports.array(mapping).min(1),
@@ -36931,6 +36940,7 @@ function registerFrataTools(server2) {
   server2.registerTool(
     "frata_match_source_parameters",
     {
+      title: "Match source parameters",
       description: "Frata SuperMatch, step 1: lists the parameters of a source element that can be copied onto other elements (name, group, storage type, current value). Read-only. Show them to the user so they can choose which to copy.",
       inputSchema: { source: external_exports.number().int().describe("Element id to copy values from") },
       annotations: { readOnlyHint: true }
@@ -36940,6 +36950,7 @@ function registerFrataTools(server2) {
   server2.registerTool(
     "frata_match_parameters",
     {
+      title: "Match parameters",
       description: "Frata SuperMatch, step 2: MODIFIES the model (when dryRun=false). Copies the values of the chosen parameters from a source element onto many target elements (each target's own parameter with the same definition; exact copy with no unit conversion; read-only parameters and storage-type mismatches are skipped and reported). Targets: 'ids', or 'categories' (all instances, or types with elementKind='types'), or the current Revit selection; the source is never a target. The user must choose the parameters: pass 'parameters', or allParameters=true only if they ask for everything. If you pass neither, nothing happens and the candidates are returned so you can ask. dryRun defaults to true and previews each before -> after; show the user the rows and skippedBecause, and pass dryRun=false only after they approve. One undo step.",
       inputSchema: {
         source: external_exports.number().int().describe("Element id to copy values from"),
@@ -36958,6 +36969,7 @@ function registerFrataTools(server2) {
   server2.registerTool(
     "frata_grids_list",
     {
+      title: "Grids list",
       description: "Frata GridAssigner: lists the project's grids as the add-in sees them (name, direction, curved, segments) and the GridAssigner configuration last saved in the project (label format and the parameter it writes to). Read-only.",
       annotations: { readOnlyHint: true }
     },
@@ -36966,6 +36978,7 @@ function registerFrataTools(server2) {
   server2.registerTool(
     "frata_assign_grids",
     {
+      title: "Assign grids",
       description: `Frata GridAssigner: MODIFIES the model (when dryRun=false). Writes, into a text parameter, the grid labels each element sits on or between (e.g. "Eje A y B - 3 y 4"), using the add-in's own geometry algorithm (linear elements by start/end range, curved and multi-segment grids, optional distances). The label format starts from the configuration saved in the project (useSavedConfig, default true) and any option you pass overrides it. Targets: 'ids', or 'categories', or the current selection. The user must choose the text parameter: without 'parameter' nothing is written and the choices are returned so you can ask. Always start with dryRun=true (the default): show the user a few 'text' results to confirm the format, adjust the format options if needed, and pass dryRun=false only after they approve. One undo step. The add-in's auto-sync is not exposed.`,
       inputSchema: {
         parameter: external_exports.string().optional().describe("Text project parameter that receives the label"),
@@ -36998,6 +37011,7 @@ function registerFrataTools(server2) {
   server2.registerTool(
     "frata_write_ids",
     {
+      title: "Write IDs",
       description: "Frata IDWriter: MODIFIES the model (when dryRun=false). Writes each element's Revit id into a text or integer parameter, for many elements at once (useful for schedules and to link Revit elements with external data). Targets: 'ids', or 'categories' (all instances, or types with elementKind='types'), or the current Revit selection. The user must choose the parameter: without 'parameter' nothing happens and the compatible parameters are returned so you can ask. dryRun defaults to true; show the user the summary and rows, and pass dryRun=false only after they approve. One undo step. Note: the add-in's auto-sync option (writing ids to new elements automatically) is not exposed.",
       inputSchema: {
         parameter: external_exports.string().optional().describe("Text or integer parameter that receives the id"),
@@ -37014,6 +37028,7 @@ function registerFrataTools(server2) {
   server2.registerTool(
     "frata_levels_list",
     {
+      title: "Levels list",
       description: "Lists the project's levels, lowest first, with id, name and elevation in mm. Read-only.",
       annotations: { readOnlyHint: true }
     },
@@ -37022,6 +37037,7 @@ function registerFrataTools(server2) {
   server2.registerTool(
     "frata_map_levels",
     {
+      title: "Map levels",
       description: "Frata LevelMapper: MODIFIES the model (when dryRun=false). Gives elements the right level. mode='auto' detects each element's level from its vertical extents (uses the add-in's own detection); mode='custom' assigns one chosen level to all. Sets the element's level parameter while keeping its position (the offset is adjusted), and/or writes the level name into a text parameter (textParameter). Targets: 'ids', or 'categories', or the current selection. The user must choose: for mode='auto' the detection rule (NearestBelow / NearestAbove / Nearest) - without it nothing happens and the options are returned so you can ask; for mode='custom' the level (see frata_levels_list). Elements that cannot hold a level (read-only) are reported, not changed. dryRun defaults to true and shows currentLevel -> level per element; show the user the perLevel counts and skippedBecause, and pass dryRun=false only after they approve. One undo step.",
       inputSchema: {
         mode: external_exports.enum(["auto", "custom"]),
@@ -37074,7 +37090,10 @@ var limit = external_exports.number().int().min(1).max(2e3).optional().describe(
 function registerGenericTools(server2) {
   server2.registerTool(
     "revit_ping",
-    { description: "Connection check. Lists every Revit version (2022-2027) that has the bridge loaded, with its open document, and pings the one in use." },
+    {
+      title: "Ping Revit",
+      description: "Connection check. Lists every Revit version (2022-2027) that has the bridge loaded, with its open document, and pings the one in use."
+    },
     async () => {
       const instances = await listRevitInstances();
       if (instances.length === 0) return run("ping");
@@ -37085,6 +37104,7 @@ function registerGenericTools(server2) {
   server2.registerTool(
     "revit_get_selection",
     {
+      title: "Get selection",
       description: "Elements currently selected in Revit (id, category, family, type, level). Read-only.",
       inputSchema: { include, limit },
       annotations: { readOnlyHint: true }
@@ -37094,6 +37114,7 @@ function registerGenericTools(server2) {
   server2.registerTool(
     "revit_list_categories",
     {
+      title: "List categories",
       description: "Model categories that have at least one element in the active document (BuiltInCategory name + display name). Read-only.",
       annotations: { readOnlyHint: true }
     },
@@ -37102,6 +37123,7 @@ function registerGenericTools(server2) {
   server2.registerTool(
     "revit_list_parameters",
     {
+      title: "List parameters",
       description: "Parameters available on elements of a category (name, BuiltInParameter, storage type, read-only flag, sample value). Instance parameters of a sample element. Read-only.",
       inputSchema: { category: external_exports.string().describe("BuiltInCategory name, e.g. OST_Walls") },
       annotations: { readOnlyHint: true }
@@ -37111,6 +37133,7 @@ function registerGenericTools(server2) {
   server2.registerTool(
     "revit_find_elements",
     {
+      title: "Find elements",
       description: "Find elements by category and parameter conditions (same rule engine as the ParameterFiller add-in). conditionGroups are ANDed together; inside a group, conditions are combined with combinator And/Or. Omit conditionGroups to get every element of the categories. Returns ids plus a 'notices' list explaining empty results. Read-only.",
       inputSchema: {
         categories: external_exports.array(external_exports.string()).min(1).describe('BuiltInCategory names, e.g. ["OST_Walls"]'),
@@ -37125,6 +37148,7 @@ function registerGenericTools(server2) {
   server2.registerTool(
     "revit_get_parameters",
     {
+      title: "Get parameters",
       description: "Parameter values (as shown in Revit) for given elements. Pass names for specific parameters, or omit to get all instance parameters. Read-only.",
       inputSchema: { ids, names: external_exports.array(external_exports.string()).optional(), limit },
       annotations: { readOnlyHint: true }
@@ -37134,6 +37158,7 @@ function registerGenericTools(server2) {
   server2.registerTool(
     "revit_select_elements",
     {
+      title: "Select elements",
       description: "Replace the Revit selection with these elements, optionally zooming to them. Does not change the model.",
       inputSchema: { ids, zoom: external_exports.boolean().optional() }
     },
@@ -37142,6 +37167,7 @@ function registerGenericTools(server2) {
   server2.registerTool(
     "revit_isolate_elements",
     {
+      title: "Isolate elements",
       description: "Temporarily isolate these elements in the active view (reversible with revit_reset_isolation). Does not change the model.",
       inputSchema: { ids }
     },
@@ -37149,7 +37175,10 @@ function registerGenericTools(server2) {
   );
   server2.registerTool(
     "revit_reset_isolation",
-    { description: "End the temporary hide/isolate mode in the active view." },
+    {
+      title: "Reset isolation",
+      description: "End the temporary hide/isolate mode in the active view."
+    },
     () => run("revit.resetIsolation")
   );
 }
@@ -37199,6 +37228,7 @@ function registerNamingConfigTools(server2) {
   server2.registerTool(
     "revit_naming_get_config",
     {
+      title: "Naming get config",
       description: "Reads the user's Nomen configuration: separator, global pattern, the fields of the general rule and of each scope-specific rule, and ALL catalogs (code, description, active) including which fields use each one. Use it before proposing any config change. Read-only.",
       inputSchema: { profile: external_exports.string().optional().describe("Local Nomen profile name; default = the one Nomen used last") },
       annotations: { readOnlyHint: true }
@@ -37208,6 +37238,7 @@ function registerNamingConfigTools(server2) {
   server2.registerTool(
     "revit_naming_update_config",
     {
+      title: "Naming update config",
       description: "EDITS the Nomen configuration file (not the Revit model): add/rename/deactivate catalog codes (e.g. a new specialty), add catalogs, change fields, separator, global pattern, or give a scope such as 'views' its own naming rule. All changes are applied to a copy and validated (codes containing the separator, duplicates, missing catalogs, invalid regex, ...); nothing is saved if there is an error. dryRun defaults to true: show the user the 'changes' and 'warnings' and get their OK before passing dryRun=false. A real save backs up the previous file first. Only local profiles are edited; use saveAs to create a new profile instead of changing the current one. Prefer deactivating a code (updateCatalogItem isActive=false) over removing it: names already using a removed code become invalid.",
       inputSchema: {
         profile: external_exports.string().optional().describe("Local profile to change; default = the one Nomen used last"),
@@ -37282,6 +37313,7 @@ function registerNamingTools(server2) {
   server2.registerTool(
     "revit_naming_get_rules",
     {
+      title: "Naming get rules",
       description: "STEP 1 of naming. Returns the user's Nomen naming rule: ordered fields (Catalog fields with their allowed codes + descriptions, Free fields with allowed/forbidden characters and max length), separator, global regex pattern, and an example. Read it before proposing any name; the field values come from the user's rule and from the parameters THEY choose, never from your own assumptions. Read-only.",
       inputSchema: { profile: profile3, scope: readScope },
       annotations: { readOnlyHint: true }
@@ -37291,6 +37323,7 @@ function registerNamingTools(server2) {
   server2.registerTool(
     "revit_naming_list_parameters",
     {
+      title: "Naming list parameters",
       description: "STEP 2 of naming: DISCOVER which parameters the elements really have, so the user can say which ones drive the names. Includes type parameters (e.g. a door type's Width/Height). Returns measurement parameters first (length, area, volume, angle), flags the ones Nomen usually suggests for the category, and shows how many elements have each filled in plus sample values. NEVER pick the parameters yourself: present the measurements found (for example 'I found Width and Height on these door types - use them?') and the other relevant ones, wait for the user's answer, and only then call revit_naming_get_context with exactly those names. Read-only.",
       inputSchema: { scope: scope2, categories, viewTypes, limit: limit2 },
       annotations: { readOnlyHint: true }
@@ -37300,6 +37333,7 @@ function registerNamingTools(server2) {
   server2.registerTool(
     "revit_naming_get_context",
     {
+      title: "Naming get context",
       description: "STEP 3 of naming. For types, families or views: id, current name, family, how many instances use it, and the values of EXACTLY the parameters in 'include' (the ones the user chose after revit_naming_list_parameters). Returns each value as Revit displays it ('parameters') and, for lengths/areas/volumes/angles, a plain number in mm / m2 / m3 / deg ('measures') to build names from. Nothing is added automatically. For the other scopes (see 'scope') it returns 'facts' instead: ordered key/value descriptions such as the look, fill patterns, colors, line weight and masking of a hatch, plus a one-line 'summary'; 'include' is ignored there. Pages with limit/offset. Read-only.",
       inputSchema: {
         scope: readScope,
@@ -37316,6 +37350,7 @@ function registerNamingTools(server2) {
   server2.registerTool(
     "revit_naming_audit",
     {
+      title: "Naming audit",
       description: "Checks the CURRENT names against the Nomen rule and reports what is inconsistent: invalid catalog codes, missing required fields, disallowed characters, wrong structure, global-pattern mismatch. Returns counts, the most common problems and the non-compliant elements. Read-only.",
       inputSchema: {
         scope: readScope,
@@ -37333,6 +37368,7 @@ function registerNamingTools(server2) {
   server2.registerTool(
     "revit_naming_validate",
     {
+      title: "Naming validate",
       description: "STEP 3 of naming. Validates PROPOSED names before anything is renamed. Give each item either 'fields' ({FieldLabel: value}; the name is composed like Nomen, missing fields use their default) or a finished 'name'. Checks every field value (catalog code, characters, length, value containing the separator), Revit-illegal characters, the global pattern, names that already exist in the same family/document, and duplicates inside the batch. Returns Ok/Warning/Error plus issues per item. Read-only; this tool never renames.",
       inputSchema: {
         scope: scope2,
@@ -37346,6 +37382,7 @@ function registerNamingTools(server2) {
   server2.registerTool(
     "revit_naming_apply",
     {
+      title: "Naming apply",
       description: "STEP 4 of naming. MODIFIES the model (when dryRun=false): renames types, families, views or the elements of the other Nomen tabs (hatch types, fill patterns, line patterns and styles, text types, arrows, dimension types, materials, view filters, view templates, schedules, sheets, DWG references). Takes the same items as revit_naming_validate and re-validates them itself; only items that come out Ok AND change the name are renamed, everything else is skipped and reported with its reasons. One undo step, max 500 per call. SYSTEM TYPES (walls, floors, roofs...) are renamed here too, with scope 'types'. When the user wants names that break the profile's rules (for example a required field left empty, because their real names do not follow the rule), pass allowNonCompliant=true: those items are then renamed and listed with compliant=false and their issues; what Revit itself rejects (empty name, illegal characters, a name already in use) is never overridden. Do NOT edit the profile to make names pass and do not use allowNonCompliant unless the user asked for it or approved the from -> to list that shows the issues. Workflow: validate first, then call this with dryRun=true and show the user the from -> to list, and only pass dryRun=false after the user approves. VIEWS ON SHEETS: if a rename would change the text shown on a sheet (the view is on a sheet and its 'Title on Sheet' is empty), the call returns decisionRequired=true and writes nothing. You MUST then ask the user whether the sheet should keep the current name (keepCurrentName: the current name is copied into 'Title on Sheet', then the view is renamed with the standard) or follow the new name (followNewName), and call again with sheetTitleMode (all views) and/or sheetTitle per item. Never choose for the user.",
       inputSchema: {
         scope: scope2,
@@ -37369,6 +37406,7 @@ function registerNomenTools(server2) {
   server2.registerTool(
     "frata_hatch_find_duplicates",
     {
+      title: "Hatch find duplicates",
       description: "Nomen / Hatch. Finds filled region types (the 'Hatch' tab) that look the same: same foreground and background fill pattern, pattern colors, line weight and masking. Returns each group with the type that would be KEPT by default (a name that already complies with the Nomen rule, else the most used, else the lowest id), the duplicates, how many regions use each, and a one-line 'look' (pattern and color). The user may prefer another type of the group to stay: frata_hatch_merge accepts the id of any type of the group as the one to keep. Read-only.",
       inputSchema: { profile: profile4, limit: limit3 },
       annotations: { readOnlyHint: true }
@@ -37378,6 +37416,7 @@ function registerNomenTools(server2) {
   server2.registerTool(
     "frata_hatch_merge",
     {
+      title: "Hatch merge",
       description: "Nomen / Hatch: MODIFIES the model (when dryRun=false). Merges duplicate filled region types: every region of a duplicate is moved to the kept type and the duplicate types are deleted, in one undo step. A group is rolled back and reported as failed if a region cannot be moved or if deleting a type would delete anything else. 'keeperIds' are the ids of the types to KEEP, one per group to merge: the 'keeper.id' proposed by frata_hatch_find_duplicates or the id of any of its 'duplicates' when the user wants that one to stay; omit to merge every group with its proposed keeper. dryRun defaults to true: show the user the groups and region counts, and pass dryRun=false only after they approve.",
       inputSchema: {
         keeperIds: external_exports.array(external_exports.number().int()).optional().describe("Ids of the hatch types to keep, one per group to merge (the proposed keeper or any duplicate of the group); default all groups"),
@@ -37391,6 +37430,7 @@ function registerNomenTools(server2) {
   server2.registerTool(
     "frata_text_find_duplicates",
     {
+      title: "Text find duplicates",
       description: "Nomen / Text types. Finds text note types that look the same: same font, size, bold, italic, underline, width factor, color, opaque or transparent background, border, line weight, tab size and leader arrow. Returns each group with the type that would be KEPT by default (a name that already complies with the Nomen rule for text types, else the most used, else the lowest id), the duplicates, how many text notes use each, and the 'look' (font, size in mm, color, opaque...). The user may prefer another type of the group to stay: frata_text_merge accepts the id of any type of the group as the one to keep. Read-only.",
       inputSchema: { profile: profile4, limit: limit3 },
       annotations: { readOnlyHint: true }
@@ -37400,6 +37440,7 @@ function registerNomenTools(server2) {
   server2.registerTool(
     "frata_text_merge",
     {
+      title: "Text merge",
       description: "Nomen / Text types: MODIFIES the model (when dryRun=false). Merges duplicate text note types: every text note of a duplicate is moved to the kept type, the default text type moves to the kept type if it was a duplicate, and the duplicates are deleted, in one undo step. A group is rolled back and reported as failed if a note cannot be moved or if deleting a type would delete anything else. 'keeperIds' are the ids of the types to KEEP, one per group to merge: the 'keeper.id' proposed by frata_text_find_duplicates or the id of any of its 'duplicates'; omit to merge every group with its proposed keeper. dryRun defaults to true: show the user the groups and note counts, and pass dryRun=false only after they approve.",
       inputSchema: {
         keeperIds: external_exports.array(external_exports.number().int()).optional().describe("Ids of the text types to keep, one per group to merge (the proposed keeper or any duplicate of the group); default all groups"),
@@ -37413,6 +37454,7 @@ function registerNomenTools(server2) {
   server2.registerTool(
     "frata_dwg_list",
     {
+      title: "DWG list",
       description: "Nomen / DWG files. Lists every DWG or other CAD import and link placed in the model, one row per placement: id, file, kind (import or link), the view it is specific to, layer count, how many placements the file has, path and link status (links), pinned and workset, and 'onSheet' (true when the DWG is placed on a sheet or in a view that a sheet shows; a DWG that belongs to the model and not to a view counts as true). Pass unusedOnly=true to list only the DWG that are not on any sheet nor in a view placed on a sheet, then give those ids to frata_dwg_delete to remove the unused ones. Read-only.",
       inputSchema: {
         kind: external_exports.enum(["import", "link"]).optional().describe("Only imports or only links; default both"),
@@ -37427,6 +37469,7 @@ function registerNomenTools(server2) {
   server2.registerTool(
     "frata_dwg_delete",
     {
+      title: "DWG delete",
       description: "Nomen / DWG files: MODIFIES the model (when dryRun=false). Deletes the placements whose ids come from frata_dwg_list. When every placement of a file is listed, the file's type is deleted instead, so no unused CAD type is left behind. Hatch types that a DWG import created are NOT removed: use frata_hatch_merge for duplicates. Up to 500 ids per call, one undo step. dryRun defaults to true: show the user what would be deleted ('targets') and pass dryRun=false only after they approve.",
       inputSchema: {
         ids: external_exports.array(external_exports.number().int()).min(1).describe("Placement ids from frata_dwg_list"),
@@ -37439,6 +37482,7 @@ function registerNomenTools(server2) {
   server2.registerTool(
     "frata_filters_list_unused",
     {
+      title: "Filters list unused",
       description: "Nomen / View filters. Lists the view filters (rule-based and selection) that are applied to no view and no view template, with id, name, kind and, for rule-based filters, their categories. Read-only.",
       inputSchema: {
         limit: limit3,
@@ -37451,6 +37495,7 @@ function registerNomenTools(server2) {
   server2.registerTool(
     "frata_filters_delete_unused",
     {
+      title: "Filters delete unused",
       description: "Nomen / View filters: MODIFIES the model (when dryRun=false). Deletes view filters that no view or view template uses. 'ids' come from frata_filters_list_unused; omit to delete every unused filter. A filter that a view uses meanwhile is never deleted: it is reported in 'notUnusedOrUnknownIds'. Up to 500 per call. dryRun defaults to true: show the user the 'targets' and pass dryRun=false only after they approve.",
       inputSchema: {
         ids: external_exports.array(external_exports.number().int()).optional().describe("Filter ids from frata_filters_list_unused; default every unused filter"),
@@ -37477,6 +37522,7 @@ function registerStirrupTools(server2) {
   server2.registerTool(
     "frata_stirrup_options",
     {
+      title: "Stirrup options",
       description: "Stirrups, step 1: for the given beams/columns (ids, match or the selection) lists the single stirrups already modeled in each one (templates that can be distributed), how many distributed stirrup sets it already has, and the project's bar, hook and cover types. Read-only.",
       inputSchema: selector,
       annotations: { readOnlyHint: true }
@@ -37486,6 +37532,7 @@ function registerStirrupTools(server2) {
   server2.registerTool(
     "frata_create_stirrups",
     {
+      title: "Create stirrups",
       description: "Stirrups, step 2: MODIFIES the model (when dryRun=false). Distributes stirrups along beams and columns with the AutoStirrups engine. SOURCE: auto (default) distributes ALL the single stirrups already modeled in each element (one or several shapes) and replaces those originals; elements without them get new stirrups from barType. sourceElementId copies the modeled stirrups of one element onto others and keeps the originals. SPACING: uniform (uniformSpacingMm); endCenter (endZones at both ends + centerSpacingMm); custom (zones from start to end). count is the number of STIRRUPS: '1@50, 8@100, rest@200' = startOffsetMm 50, endZones [{count: 9, spacingMm: 100}], centerSpacingMm 200. If the end zones do not fit, uniform spacing is used and endZonesDidNotFit is true: tell the user. State your reading to the user. Cover is checked for new stirrups and may return decisionRequired. Elements already holding stirrup sets are skipped unless existingRebar='add'. Face limits are not supported, only numeric offsets. dryRun defaults to true; pass false only after the user approves. One undo step.",
       inputSchema: {
         ...selector,
@@ -37541,6 +37588,7 @@ function registerBeamTools(server2) {
   server2.registerTool(
     "frata_beam_rebar_options",
     {
+      title: "Beam rebar options",
       description: "Beam rebar, step 1: for the beams of one run (modeled one per span or not) lists joints (columns/crossing beams) and spans with their lengths and sections, in drawing order left to right, plus bar, hook and cover types and the rebar already there. Compare these lengths with the drawing and tell the user any mismatch. Read-only.",
       inputSchema: selector2,
       annotations: { readOnlyHint: true }
@@ -37550,6 +37598,7 @@ function registerBeamTools(server2) {
   server2.registerTool(
     "frata_create_beam_rebar",
     {
+      title: "Create beam rebar",
       description: "Beam rebar, step 2: MODIFIES the model (when dryRun=false). Reinforces a run of beams from your reading of a drawing (image or PDF the user sent). Before calling, show the user your reading as a table and mark every value you could not read clearly; never guess. Splices, the four main bar ends and the stirrup hook must come from the drawing or the user: omit them to get a decisionRequired. Extra bars: leftMm/rightMm are measured from the column faces. A joint entry extends from that column into the spans on each side; a span entry (bottom only) is the distance from each column face to the bar end. Check the planned lengths in the preview against the drawing. Stirrups inside columns go in stirrups.joints. Inner stirrups and crossties are not supported yet: say so. dryRun defaults to true; pass false only after the user approves. One undo step.",
       inputSchema: {
         ...selector2,
@@ -37593,12 +37642,278 @@ function registerBeamTools(server2) {
   );
 }
 
+// src/tools/export.ts
+function registerExportTools(server2) {
+  server2.registerTool(
+    "frata_export_options",
+    {
+      title: "Export options",
+      description: "Export, step 1 (frata-tools-revit / Exportify): lists the saved Exportify profiles (formats, naming templates), the model's saved output folder, the naming tokens, and the sheets and exportable views of the model with their ids. Read-only.",
+      inputSchema: { limit: external_exports.number().int().min(1).optional().describe("Max sheets and views listed (default 200)") },
+      annotations: { readOnlyHint: true }
+    },
+    (args) => run("frata.export.options", args)
+  );
+  server2.registerTool(
+    "frata_export",
+    {
+      title: "Export sheets and views",
+      description: "Export, step 2: WRITES FILES (when dryRun=false) exporting sheets and views to PDF, DWG, NWC and/or IFC with an Exportify profile. The model is not changed. Items: sheetNumbers, sheetIds, viewIds or viewNames; without them the sheets/views selected in Revit. NWC and IFC export 3D views only. With several profiles and no profile/formats it returns decisionRequired: ask the user. The output folder is the one saved in the model unless outputFolder is given. dryRun (default true) returns the folder and file names per format plus warnings (duplicate names overwrite each other): show them and pass false only after the user approves.",
+      inputSchema: {
+        profile: external_exports.string().optional().describe("Exportify profile name"),
+        formats: external_exports.array(external_exports.enum(["PDF", "DWG", "NWC", "IFC"])).optional().describe("Overrides the profile's formats"),
+        sheetNumbers: external_exports.array(external_exports.string()).optional(),
+        sheetIds: external_exports.array(external_exports.number().int()).optional(),
+        viewIds: external_exports.array(external_exports.number().int()).optional(),
+        viewNames: external_exports.array(external_exports.string()).optional(),
+        outputFolder: external_exports.string().optional().describe("Absolute folder; overrides the model's saved folder"),
+        folderPerFormat: external_exports.boolean().optional().describe("Subfolder per format (PDF, DWG...)"),
+        fileNameTemplate: external_exports.string().optional().describe("Sheets, e.g. {SheetNumber}_{SheetName}"),
+        viewFileNameTemplate: external_exports.string().optional().describe("Views, e.g. {ViewName}"),
+        combinePdf: external_exports.boolean().optional().describe("One PDF for all items"),
+        dryRun: external_exports.boolean().default(true)
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false }
+    },
+    (args) => run("frata.export.run", args)
+  );
+}
+
+// src/tools/addins.ts
+var groupMode = external_exports.enum(["category", "viewFilter", "parameter", "rebarHost"]);
+var barSpec = external_exports.object({
+  barType: external_exports.string().optional().describe("Bar size as written on the drawing"),
+  diameterMm: external_exports.number().positive().optional(),
+  spacingMm: external_exports.number().positive()
+});
+function registerAddinTools(server2) {
+  server2.registerTool(
+    "frata_find_addin",
+    {
+      title: "Find the right add-in",
+      description: "Which Frata Tools add-in fits what the user wants to do. Searches the installed add-ins (ribbon names, descriptions and intent phrases in 8 languages) and returns the best matches with example phrases and the MCP tools that do the same job from the chat. Without query lists every add-in. Recommend one and say why; if it has mcpTools offer to do it here, otherwise offer frata_open_addin. Read-only.",
+      inputSchema: {
+        query: external_exports.string().optional().describe("The task in the user's words, e.g. 'armar muros' or 'export sheets to pdf'"),
+        language: external_exports.string().optional().describe("Language of the example phrases (es, en, de, fr, it, pt, ru, zh); default es"),
+        max: external_exports.number().int().min(1).optional().describe("default 5")
+      },
+      annotations: { readOnlyHint: true }
+    },
+    (args) => run("frata.addins.find", args)
+  );
+  server2.registerTool(
+    "frata_open_addin",
+    {
+      title: "Open add-in",
+      description: "Opens a Frata add-in in Revit (its window appears). key comes from frata_find_addin.",
+      inputSchema: { key: external_exports.string() },
+      annotations: { readOnlyHint: false, destructiveHint: false }
+    },
+    (args) => run("frata.addins.open", args)
+  );
+  server2.registerTool(
+    "frata_groups_list",
+    {
+      title: "List object groups",
+      description: "ObjectGroups: groups the elements of the ACTIVE VIEW by category, view filter, any parameter's value or rebar host, with the count of each group (includeIds for the element ids). Parameter mode without 'parameter' returns the parameter names to choose from. Read-only.",
+      inputSchema: {
+        mode: groupMode,
+        parameter: external_exports.string().optional().describe("Mode parameter: the parameter whose values name the groups"),
+        hostLabelParameter: external_exports.string().optional().describe("Mode rebarHost: parameter that names each host (default label otherwise)"),
+        includeLinks: external_exports.boolean().optional().describe("default true"),
+        includeIds: external_exports.boolean().optional().describe("default false"),
+        groups: external_exports.array(external_exports.string()).optional().describe("Only these group names"),
+        limit: external_exports.number().int().min(1).optional()
+      },
+      annotations: { readOnlyHint: true }
+    },
+    (args) => run("frata.groups.list", args)
+  );
+  server2.registerTool(
+    "frata_groups_apply",
+    {
+      title: "Act on object groups",
+      description: "ObjectGroups: acts on whole groups of the active view (same grouping as frata_groups_list): select, isolate or hide (temporary view modes), color {r,g,b} or clearColor (graphic overrides in the view, one undo step), or reset (ends temporary hide/isolate). '(none)' is the group of elements without a value.",
+      inputSchema: {
+        mode: groupMode.optional().describe("Required except for action reset"),
+        parameter: external_exports.string().optional(),
+        hostLabelParameter: external_exports.string().optional(),
+        includeLinks: external_exports.boolean().optional(),
+        groups: external_exports.array(external_exports.string()).optional(),
+        action: external_exports.enum(["select", "isolate", "hide", "color", "clearColor", "reset"]),
+        color: external_exports.object({ r: external_exports.number().int().min(0).max(255), g: external_exports.number().int().min(0).max(255), b: external_exports.number().int().min(0).max(255) }).optional()
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false }
+    },
+    (args) => run("frata.groups.apply", args)
+  );
+  server2.registerTool(
+    "frata_paramlab_list",
+    {
+      title: "ParamLab list",
+      description: "ParamLab: the project and shared parameters bound in the model, with data type, group, instance/type and categories. Filter by names, search text or category. Read-only.",
+      inputSchema: {
+        names: external_exports.array(external_exports.string()).optional(),
+        search: external_exports.string().optional(),
+        category: external_exports.string().optional().describe("Only parameters bound to this category"),
+        limit: external_exports.number().int().min(1).optional()
+      },
+      annotations: { readOnlyHint: true }
+    },
+    (args) => run("frata.paramlab.list", args)
+  );
+  server2.registerTool(
+    "frata_paramlab_options",
+    {
+      title: "ParamLab options",
+      description: "ParamLab: parameter groups, data types and bindable categories (labels in Revit's language) for frata_paramlab_apply. Read-only.",
+      inputSchema: { search: external_exports.string().optional() },
+      annotations: { readOnlyHint: true }
+    },
+    (args) => run("frata.paramlab.options", args)
+  );
+  server2.registerTool(
+    "frata_paramlab_apply",
+    {
+      title: "ParamLab apply",
+      description: "ParamLab: MODIFIES the model (when dryRun=false). 'changes' edits existing bindings: group, instance/type, categories (replace) or addCategories/removeCategories. 'create' adds new parameters (shared, backed by ParamLab's private file unless sharedFile+sharedGuid point at the user's definition). The dry run reports elementsLosingValues (instance parameter taken off categories or switched instance/type): warn the user. dryRun defaults to true.",
+      inputSchema: {
+        changes: external_exports.array(external_exports.object({
+          name: external_exports.string(),
+          group: external_exports.string().optional(),
+          instance: external_exports.boolean().optional(),
+          categories: external_exports.array(external_exports.string()).optional(),
+          addCategories: external_exports.array(external_exports.string()).optional(),
+          removeCategories: external_exports.array(external_exports.string()).optional()
+        })).optional(),
+        create: external_exports.array(external_exports.object({
+          name: external_exports.string(),
+          dataType: external_exports.string().optional().describe("default Text"),
+          group: external_exports.string(),
+          instance: external_exports.boolean().optional().describe("default true"),
+          categories: external_exports.array(external_exports.string()),
+          sharedFile: external_exports.string().optional(),
+          sharedGuid: external_exports.string().optional()
+        })).optional(),
+        dryRun: external_exports.boolean().default(true)
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true }
+    },
+    (args) => run("frata.paramlab.apply", args)
+  );
+  server2.registerTool(
+    "frata_paramlab_delete",
+    {
+      title: "ParamLab delete",
+      description: "ParamLab: DELETES parameters (when dryRun=false) with every value stored in elements, their view filter rules and schedule fields. The dry run lists how many filters and schedules use each one: show it and ask before passing false.",
+      inputSchema: { names: external_exports.array(external_exports.string()), dryRun: external_exports.boolean().default(true) },
+      annotations: { readOnlyHint: false, destructiveHint: true }
+    },
+    (args) => run("frata.paramlab.delete", args)
+  );
+  const rule = external_exports.object({
+    name: external_exports.string().optional(),
+    isEnabled: external_exports.boolean().optional(),
+    categories: external_exports.array(external_exports.string()).describe("Category names ('Walls') or BuiltInCategory names ('OST_Walls')"),
+    conditionGroups: external_exports.array(external_exports.object({
+      combinator: external_exports.enum(["And", "Or"]).optional(),
+      conditions: external_exports.array(external_exports.object({
+        parameter: external_exports.object({ name: external_exports.string().optional(), builtIn: external_exports.string().optional() }),
+        operator: external_exports.enum(["Equals", "NotEquals", "Contains", "NotContains", "BeginsWith", "EndsWith", "Greater", "GreaterOrEqual", "Less", "LessOrEqual", "HasValue", "HasNoValue"]),
+        value: external_exports.string().optional()
+      }))
+    })).optional().describe("Groups are OR-ed together; conditions inside a group use its combinator. Empty = every element of the categories"),
+    assignments: external_exports.array(external_exports.object({ parameterName: external_exports.string(), value: external_exports.string() }))
+  });
+  server2.registerTool(
+    "frata_filler_profiles",
+    {
+      title: "ParameterFiller profiles",
+      description: "ParameterFiller: saved rule profiles; with 'profile' its rules in full. Also the categories rules can target and the condition operators. Read-only.",
+      inputSchema: { profile: external_exports.string().optional() },
+      annotations: { readOnlyHint: true }
+    },
+    (args) => run("frata.filler.profiles", args)
+  );
+  server2.registerTool(
+    "frata_filler_run",
+    {
+      title: "ParameterFiller run",
+      description: "ParameterFiller: MODIFIES the model (when dryRun=false). Fills parameters by rules: 'in these categories, where these conditions hold, set these parameters to these values'. Use a saved profile or inline rules (saveAs stores them as a profile). The dry run shows elements per rule, incomplete rules and overlaps (two rules writing the same parameter of the same element), which block the run until fixed. dryRun defaults to true. One undo step.",
+      inputSchema: {
+        profile: external_exports.string().optional(),
+        rules: external_exports.array(rule).optional(),
+        saveAs: external_exports.string().optional(),
+        dryRun: external_exports.boolean().default(true)
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true }
+    },
+    (args) => run("frata.filler.run", args)
+  );
+  server2.registerTool(
+    "frata_filler_audit",
+    {
+      title: "ParameterFiller audit",
+      description: "ParameterFiller: checks the model against a profile or inline rules and lists elements whose values differ from what the rules expect, plus duplicated rules. Read-only.",
+      inputSchema: { profile: external_exports.string().optional(), rules: external_exports.array(rule).optional(), limit: external_exports.number().int().min(1).optional() },
+      annotations: { readOnlyHint: true }
+    },
+    (args) => run("frata.filler.audit", args)
+  );
+  server2.registerTool(
+    "frata_wall_rebar_options",
+    {
+      title: "Wall rebar options",
+      description: "WallRebar, step 1: reads a run of straight structural walls (ids or the selection; several storeys stack): walls per storey with length/thickness/height, skipped walls and why, supports found at the ends, below and above, walls that already have rebar, and the project's bar, hook and cover types. Read-only.",
+      inputSchema: { ids: external_exports.array(external_exports.number().int()).optional() },
+      annotations: { readOnlyHint: true }
+    },
+    (args) => run("frata.wall.options", args)
+  );
+  server2.registerTool(
+    "frata_create_wall_rebar",
+    {
+      title: "Create wall rebar",
+      description: `WallRebar, step 2: MODIFIES the model (when dryRun=false). Vertical and horizontal bars on both faces of the wall run, from the reading of a detail (e.g. '\xD81/2" @ 0.20 vertical, \xD83/8" @ 0.25 horizontal, both faces'); interior overrides the inner face when it differs. Anchorages into the detected supports and splices follow the shared detailing config. Asks (decisionRequired) for bar ends (hook name or 'none'), splices (stock length, f'c), bar types that do not match, and walls that already have rebar. State your reading to the user, show the dry run warnings, and pass dryRun=false only after approval. One undo step.`,
+      inputSchema: {
+        ids: external_exports.array(external_exports.number().int()).optional(),
+        vertical: barSpec,
+        horizontal: barSpec,
+        interior: external_exports.object({ vertical: barSpec.optional(), horizontal: barSpec.optional() }).optional(),
+        verticalBottomHook: external_exports.string().optional(),
+        verticalTopHook: external_exports.string().optional(),
+        horizontalStartHook: external_exports.string().optional(),
+        horizontalEndHook: external_exports.string().optional(),
+        layerOrder: external_exports.enum(["horizontalExterior", "verticalExterior"]).optional().describe("Which bars are outermost; default horizontalExterior"),
+        lateralCoverType: external_exports.string().optional(),
+        topCoverType: external_exports.string().optional(),
+        bottomCoverType: external_exports.string().optional(),
+        updateElementCover: external_exports.boolean().optional().describe("Write the cover types to the walls"),
+        detectSupports: external_exports.boolean().optional().describe("default true: anchor into columns/walls/footing/slab found"),
+        bottomExtensionMm: external_exports.number().min(0).optional(),
+        topExtensionMm: external_exports.number().min(0).optional(),
+        splices: external_exports.object({
+          enabled: external_exports.boolean(),
+          maxBarLengthM: external_exports.number().positive().optional(),
+          concreteStrength: external_exports.number().int().positive().optional(),
+          alternateVertical: external_exports.boolean().optional().describe("default true: A/B splices staggered")
+        }).optional(),
+        existingRebar: external_exports.enum(["add"]).optional(),
+        dryRun: external_exports.boolean().default(true)
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true }
+    },
+    (args) => run("frata.wall.create", args)
+  );
+}
+
 // src/tools/write.ts
 var dryRun2 = external_exports.boolean().default(true).describe("Default true: previews the result and changes nothing. Pass false ONLY after showing the preview to the user and getting their go-ahead.");
 function registerWriteTools(server2) {
   server2.registerTool(
     "revit_set_parameters",
     {
+      title: "Set parameters",
       description: "MODIFIES the model (when dryRun=false). Sets parameter values on elements, by display name. Resolves instance parameters first, then type parameters (a type parameter changes every instance of that type). Values are text, coerced to the parameter's storage type; numbers use the parameter's display units. Always call once with dryRun=true first and review before/requested/status.",
       inputSchema: {
         ids: external_exports.array(external_exports.number().int()).min(1).describe("Revit element ids"),
@@ -37613,6 +37928,7 @@ function registerWriteTools(server2) {
   server2.registerTool(
     "revit_fill_parameters",
     {
+      title: "Fill parameters",
       description: "MODIFIES the model (when dryRun=false). Runs ParameterFiller-style rules: for elements of each rule's categories that satisfy its conditionGroups, write its assignments. The plan reports matches per rule, notices, validation issues and overlapping rules; nothing is written while any rule is invalid or two rules would overwrite each other. Always preview with dryRun=true first.",
       inputSchema: {
         name: external_exports.string().optional(),
@@ -37647,5 +37963,7 @@ registerCoverTools(server);
 registerFootingTools(server);
 registerStirrupTools(server);
 registerBeamTools(server);
+registerExportTools(server);
+registerAddinTools(server);
 await server.connect(new StdioServerTransport());
 console.error("frata-tools-mcp server running on stdio");

@@ -67,6 +67,7 @@ export function registerNamingTools(server: McpServer) {
   server.registerTool(
     "revit_naming_get_rules",
     {
+      title: "Naming get rules",
       description:
         "STEP 1 of naming. Returns the user's Nomen naming rule: ordered fields (Catalog fields with their allowed codes + descriptions, " +
         "Free fields with allowed/forbidden characters and max length), separator, global regex pattern, and an example. " +
@@ -80,6 +81,7 @@ export function registerNamingTools(server: McpServer) {
   server.registerTool(
     "revit_naming_list_parameters",
     {
+      title: "Naming list parameters",
       description:
         "STEP 2 of naming: DISCOVER which parameters the elements really have, so the user can say which ones drive the names. " +
         "Includes type parameters (e.g. a door type's Width/Height). Returns measurement parameters first (length, area, volume, angle), flags the ones Nomen usually " +
@@ -95,6 +97,7 @@ export function registerNamingTools(server: McpServer) {
   server.registerTool(
     "revit_naming_get_context",
     {
+      title: "Naming get context",
       description:
         "STEP 3 of naming. For types, families or views: id, current name, family, how many instances use it, and the values of EXACTLY the parameters in 'include' " +
         "(the ones the user chose after revit_naming_list_parameters). Returns each value as Revit displays it ('parameters') and, for lengths/areas/volumes/angles, " +
@@ -116,6 +119,7 @@ export function registerNamingTools(server: McpServer) {
   server.registerTool(
     "revit_naming_audit",
     {
+      title: "Naming audit",
       description:
         "Checks the CURRENT names against the Nomen rule and reports what is inconsistent: invalid catalog codes, missing required fields, " +
         "disallowed characters, wrong structure, global-pattern mismatch. Returns counts, the most common problems and the non-compliant elements. Read-only.",
@@ -131,6 +135,7 @@ export function registerNamingTools(server: McpServer) {
   server.registerTool(
     "revit_naming_validate",
     {
+      title: "Naming validate",
       description:
         "STEP 3 of naming. Validates PROPOSED names before anything is renamed. Give each item either 'fields' ({FieldLabel: value}; the name is composed " +
         "like Nomen, missing fields use their default) or a finished 'name'. Checks every field value (catalog code, characters, length, value containing the " +
@@ -147,6 +152,7 @@ export function registerNamingTools(server: McpServer) {
   server.registerTool(
     "revit_naming_apply",
     {
+      title: "Naming apply",
       description:
         "STEP 4 of naming. MODIFIES the model (when dryRun=false): renames types, families, views or the elements of the other Nomen tabs (hatch types, fill patterns, line patterns and styles, text types, arrows, dimension types, materials, view filters, view templates, schedules, sheets, DWG references). Takes the same items as revit_naming_validate and re-validates them itself; " +
         "only items that come out Ok AND change the name are renamed, everything else is skipped and reported with its reasons. One undo step, max 500 per call. " +

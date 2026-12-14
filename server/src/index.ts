@@ -10,6 +10,8 @@ import { registerNamingTools } from "./tools/naming.js";
 import { registerNomenTools } from "./tools/nomen.js";
 import { registerStirrupTools } from "./tools/stirrups.js";
 import { registerBeamTools } from "./tools/beams.js";
+import { registerExportTools } from "./tools/export.js";
+import { registerAddinTools } from "./tools/addins.js";
 import { registerWriteTools } from "./tools/write.js";
 
 const server = new McpServer({ name: "frata-tools-mcp", version: "0.2.0" });
@@ -25,6 +27,8 @@ registerCoverTools(server);
 registerFootingTools(server);
 registerStirrupTools(server);
 registerBeamTools(server);
+registerExportTools(server);
+registerAddinTools(server);
 
 await server.connect(new StdioServerTransport());
 console.error("frata-tools-mcp server running on stdio");

@@ -34,6 +34,7 @@ export function registerBeamTools(server: McpServer) {
   server.registerTool(
     "frata_beam_rebar_options",
     {
+      title: "Beam rebar options",
       description:
         "Beam rebar, step 1: for the beams of one run (modeled one per span or not) lists joints (columns/crossing beams) and spans with their lengths and sections, " +
         "in drawing order left to right, plus bar, hook and cover types and the rebar already there. Compare these lengths with the drawing and tell the user any mismatch. Read-only.",
@@ -46,6 +47,7 @@ export function registerBeamTools(server: McpServer) {
   server.registerTool(
     "frata_create_beam_rebar",
     {
+      title: "Create beam rebar",
       description:
         "Beam rebar, step 2: MODIFIES the model (when dryRun=false). Reinforces a run of beams from your reading of a drawing (image or PDF the user sent). " +
         "Before calling, show the user your reading as a table and mark every value you could not read clearly; never guess. " +

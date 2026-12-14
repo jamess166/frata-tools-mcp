@@ -11,7 +11,8 @@ const limit = z.number().int().min(1).max(2000).optional().describe("Max element
 export function registerGenericTools(server: McpServer) {
   server.registerTool(
     "revit_ping",
-    { description: "Connection check. Lists every Revit version (2022-2027) that has the bridge loaded, with its open document, and pings the one in use." },
+    {
+      title: "Ping Revit", description: "Connection check. Lists every Revit version (2022-2027) that has the bridge loaded, with its open document, and pings the one in use." },
     async () => {
       const instances = await listRevitInstances();
       if (instances.length === 0) return run("ping"); // produces the helpful 'not found' error
@@ -23,6 +24,7 @@ export function registerGenericTools(server: McpServer) {
   server.registerTool(
     "revit_get_selection",
     {
+      title: "Get selection",
       description: "Elements currently selected in Revit (id, category, family, type, level). Read-only.",
       inputSchema: { include, limit },
       annotations: { readOnlyHint: true },
@@ -33,6 +35,7 @@ export function registerGenericTools(server: McpServer) {
   server.registerTool(
     "revit_list_categories",
     {
+      title: "List categories",
       description: "Model categories that have at least one element in the active document (BuiltInCategory name + display name). Read-only.",
       annotations: { readOnlyHint: true },
     },
@@ -42,6 +45,7 @@ export function registerGenericTools(server: McpServer) {
   server.registerTool(
     "revit_list_parameters",
     {
+      title: "List parameters",
       description: "Parameters available on elements of a category (name, BuiltInParameter, storage type, read-only flag, sample value). Instance parameters of a sample element. Read-only.",
       inputSchema: { category: z.string().describe("BuiltInCategory name, e.g. OST_Walls") },
       annotations: { readOnlyHint: true },
@@ -52,6 +56,7 @@ export function registerGenericTools(server: McpServer) {
   server.registerTool(
     "revit_find_elements",
     {
+      title: "Find elements",
       description:
         "Find elements by category and parameter conditions (same rule engine as the ParameterFiller add-in). " +
         "conditionGroups are ANDed together; inside a group, conditions are combined with combinator And/Or. " +
@@ -72,6 +77,7 @@ export function registerGenericTools(server: McpServer) {
   server.registerTool(
     "revit_get_parameters",
     {
+      title: "Get parameters",
       description: "Parameter values (as shown in Revit) for given elements. Pass names for specific parameters, or omit to get all instance parameters. Read-only.",
       inputSchema: { ids, names: z.array(z.string()).optional(), limit },
       annotations: { readOnlyHint: true },
@@ -82,6 +88,7 @@ export function registerGenericTools(server: McpServer) {
   server.registerTool(
     "revit_select_elements",
     {
+      title: "Select elements",
       description: "Replace the Revit selection with these elements, optionally zooming to them. Does not change the model.",
       inputSchema: { ids, zoom: z.boolean().optional() },
     },
@@ -91,6 +98,7 @@ export function registerGenericTools(server: McpServer) {
   server.registerTool(
     "revit_isolate_elements",
     {
+      title: "Isolate elements",
       description: "Temporarily isolate these elements in the active view (reversible with revit_reset_isolation). Does not change the model.",
       inputSchema: { ids },
     },
@@ -99,7 +107,8 @@ export function registerGenericTools(server: McpServer) {
 
   server.registerTool(
     "revit_reset_isolation",
-    { description: "End the temporary hide/isolate mode in the active view." },
+    {
+      title: "Reset isolation", description: "End the temporary hide/isolate mode in the active view." },
     () => run("revit.resetIsolation"),
   );
 }

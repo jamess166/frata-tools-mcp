@@ -13,6 +13,7 @@ export function registerWriteTools(server: McpServer) {
   server.registerTool(
     "revit_set_parameters",
     {
+      title: "Set parameters",
       description:
         "MODIFIES the model (when dryRun=false). Sets parameter values on elements, by display name. " +
         "Resolves instance parameters first, then type parameters (a type parameter changes every instance of that type). " +
@@ -32,6 +33,7 @@ export function registerWriteTools(server: McpServer) {
   server.registerTool(
     "revit_fill_parameters",
     {
+      title: "Fill parameters",
       description:
         "MODIFIES the model (when dryRun=false). Runs ParameterFiller-style rules: for elements of each rule's categories that satisfy its " +
         "conditionGroups, write its assignments. The plan reports matches per rule, notices, validation issues and overlapping rules; " +

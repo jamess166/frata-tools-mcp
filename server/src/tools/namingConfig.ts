@@ -48,6 +48,7 @@ export function registerNamingConfigTools(server: McpServer) {
   server.registerTool(
     "revit_naming_get_config",
     {
+      title: "Naming get config",
       description:
         "Reads the user's Nomen configuration: separator, global pattern, the fields of the general rule and of each scope-specific rule, " +
         "and ALL catalogs (code, description, active) including which fields use each one. Use it before proposing any config change. Read-only.",
@@ -60,6 +61,7 @@ export function registerNamingConfigTools(server: McpServer) {
   server.registerTool(
     "revit_naming_update_config",
     {
+      title: "Naming update config",
       description:
         "EDITS the Nomen configuration file (not the Revit model): add/rename/deactivate catalog codes (e.g. a new specialty), add catalogs, " +
         "change fields, separator, global pattern, or give a scope such as 'views' its own naming rule. All changes are applied to a copy and validated " +

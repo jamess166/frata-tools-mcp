@@ -24,6 +24,7 @@ export function registerCatalogTools(server: McpServer) {
   server.registerTool(
     "frata_catalog_get",
     {
+      title: "Catalog get",
       description:
         "Frata ParameterCatalog: reads the user's catalogs. Each entry is a parameter with the ONLY values it may hold, and whether that parameter exists in the open project. " +
         "Start here before validating or editing. Read-only.",
@@ -36,6 +37,7 @@ export function registerCatalogTools(server: McpServer) {
   server.registerTool(
     "frata_catalog_validate",
     {
+      title: "Catalog validate",
       description:
         "Frata ParameterCatalog: finds elements whose parameter value is NOT one of the catalog's allowed values. Groups them by wrong value with the element ids, " +
         "a suggested correction when one is clearly close (same text ignoring case/spaces/accents, or a small typo; never a guess between equally close options), " +
@@ -57,6 +59,7 @@ export function registerCatalogTools(server: McpServer) {
   server.registerTool(
     "frata_catalog_update",
     {
+      title: "Catalog update",
       description:
         "EDITS the user's ParameterCatalog profile file (not the Revit model): add a parameter to the catalog, add/remove/replace its allowed values. " +
         "Applied to a copy and validated (empty values, values differing only by case/spacing, parameter missing from the project); nothing is saved on an error. " +

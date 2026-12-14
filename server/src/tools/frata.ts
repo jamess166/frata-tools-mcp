@@ -28,6 +28,7 @@ export function registerFrataTools(server: McpServer) {
   server.registerTool(
     "frata_transfer_parameters",
     {
+      title: "Transfer parameters",
       description:
         "Frata TransferParameters: MODIFIES the model (when dryRun=false). For many elements at once, copies a parameter into another, or combines several " +
         "parameters (with prefixes/suffixes) into one text. Targets: 'ids', or 'categories' (all instances, or types with elementKind='types'), or the current Revit selection. " +
@@ -53,6 +54,7 @@ export function registerFrataTools(server: McpServer) {
   server.registerTool(
     "frata_match_source_parameters",
     {
+      title: "Match source parameters",
       description:
         "Frata SuperMatch, step 1: lists the parameters of a source element that can be copied onto other elements (name, group, storage type, current value). " +
         "Read-only. Show them to the user so they can choose which to copy.",
@@ -65,6 +67,7 @@ export function registerFrataTools(server: McpServer) {
   server.registerTool(
     "frata_match_parameters",
     {
+      title: "Match parameters",
       description:
         "Frata SuperMatch, step 2: MODIFIES the model (when dryRun=false). Copies the values of the chosen parameters from a source element onto many target elements " +
         "(each target's own parameter with the same definition; exact copy with no unit conversion; read-only parameters and storage-type mismatches are skipped and reported). " +
@@ -90,6 +93,7 @@ export function registerFrataTools(server: McpServer) {
   server.registerTool(
     "frata_grids_list",
     {
+      title: "Grids list",
       description:
         "Frata GridAssigner: lists the project's grids as the add-in sees them (name, direction, curved, segments) and the GridAssigner configuration last saved in the project " +
         "(label format and the parameter it writes to). Read-only.",
@@ -101,6 +105,7 @@ export function registerFrataTools(server: McpServer) {
   server.registerTool(
     "frata_assign_grids",
     {
+      title: "Assign grids",
       description:
         "Frata GridAssigner: MODIFIES the model (when dryRun=false). Writes, into a text parameter, the grid labels each element sits on or between (e.g. \"Eje A y B - 3 y 4\"), " +
         "using the add-in's own geometry algorithm (linear elements by start/end range, curved and multi-segment grids, optional distances). " +
@@ -141,6 +146,7 @@ export function registerFrataTools(server: McpServer) {
   server.registerTool(
     "frata_write_ids",
     {
+      title: "Write IDs",
       description:
         "Frata IDWriter: MODIFIES the model (when dryRun=false). Writes each element's Revit id into a text or integer parameter, for many elements at once " +
         "(useful for schedules and to link Revit elements with external data). Targets: 'ids', or 'categories' (all instances, or types with elementKind='types'), " +
@@ -164,6 +170,7 @@ export function registerFrataTools(server: McpServer) {
   server.registerTool(
     "frata_levels_list",
     {
+      title: "Levels list",
       description: "Lists the project's levels, lowest first, with id, name and elevation in mm. Read-only.",
       annotations: { readOnlyHint: true },
     },
@@ -173,6 +180,7 @@ export function registerFrataTools(server: McpServer) {
   server.registerTool(
     "frata_map_levels",
     {
+      title: "Map levels",
       description:
         "Frata LevelMapper: MODIFIES the model (when dryRun=false). Gives elements the right level. mode='auto' detects each element's level from its vertical extents " +
         "(uses the add-in's own detection); mode='custom' assigns one chosen level to all. Sets the element's level parameter while keeping its position (the offset is adjusted), " +

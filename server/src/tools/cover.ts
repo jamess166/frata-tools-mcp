@@ -29,6 +29,7 @@ export function registerCoverTools(server: McpServer) {
   server.registerTool(
     "frata_cover_get_config",
     {
+      title: "Cover get config",
       description:
         "Rebar cover rules, step 1: reads the user's rules (which rebar cover type each host category gets, per face), the rebar cover types that exist in the project (name + distance), " +
         "and how many elements of each host category the model has. Use it to propose rules when none exist. Read-only.",
@@ -41,6 +42,7 @@ export function registerCoverTools(server: McpServer) {
   server.registerTool(
     "frata_cover_update_config",
     {
+      title: "Cover update config",
       description:
         "Rebar cover rules, step 2: EDITS the user's rules file (not the Revit model): which cover type each host category gets. Example: columns -> \"CC-40\" on all faces; " +
         "floors -> \"CC-25\" on all faces but \"CC-40\" on the bottom; walls -> exterior \"CC-40\", interior \"CC-25\". The cover types and distances come from the USER; propose from " +
@@ -60,6 +62,7 @@ export function registerCoverTools(server: McpServer) {
   server.registerTool(
     "frata_set_rebar_cover",
     {
+      title: "Set rebar cover",
       description:
         "Rebar cover rules, step 3: MODIFIES the model (when dryRun=false). Sets the Rebar Cover parameters of host elements from the rule of THEIR OWN category, so \"set the cover on all elements\" " +
         "works without per-category instructions. By default it covers every element of every category that has a rule; narrow it with 'categories' or 'ids'. " +
