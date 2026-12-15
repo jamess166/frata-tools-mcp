@@ -1,5 +1,6 @@
 {
   "name": "frata-tools",
+  "description": "Frata Tools plugins for Autodesk Revit: drive Revit from Claude (parameters, naming, rebar and more).",
   "owner": { "name": "James Cabrera", "url": "https://github.com/jamess166" },
   "plugins": [
     {
